@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>ملخص محاضرات OS — د. غادة فتحي</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#ffffff; --ink:#101828; --muted:#5b6675;
+    --line:#e3e8ef; --accent:#1d4ed8; --accent-soft:#e8efff;
+    --green:#0f766e; --green-soft:#e6f4f1;
+    --amber:#a16207; --amber-soft:#fdf5e3;
+    --red:#b42318; --red-soft:#fdecea;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    font-size:16px;line-height:1.85;
+  }
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:820px;margin:0 auto;padding:0 14px 90px}
+
+  /* header */
+  header.hero{background:linear-gradient(160deg,#0f172a,#1e3a8a 70%,#1d4ed8);color:#fff;padding:26px 18px 22px}
+  header.hero .inner{max-width:820px;margin:0 auto}
+  header.hero h1{margin:0 0 6px;font-size:1.45rem;line-height:1.5;font-weight:800}
+  header.hero p{margin:0;color:#c7d2fe;font-size:.9rem}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 11px;font-size:.76rem;color:#eef2ff}
+
+  /* sticky nav */
+  nav.toc{position:sticky;top:0;z-index:20;background:rgba(245,247,251,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.toc .rail{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;max-width:820px;margin:0 auto;scrollbar-width:none}
+  nav.toc .rail::-webkit-scrollbar{display:none}
+  nav.toc a{flex:0 0 auto;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.8rem;color:#344054;white-space:nowrap}
+  nav.toc a b{color:var(--accent)}
+
+  /* sections */
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin:18px 0;scroll-margin-top:64px}
+  section > h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:1.18rem;line-height:1.5}
+  section > h2 .num{flex:0 0 auto;width:30px;height:30px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.9rem;font-weight:700}
+  .src{margin:0 0 14px;color:var(--muted);font-size:.78rem}
+  h3{font-size:1.02rem;margin:22px 0 8px;padding-right:10px;border-right:4px solid var(--accent);line-height:1.6}
+  h4{font-size:.95rem;margin:16px 0 6px;color:#1e293b}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0;padding-right:20px}
+  li{margin:5px 0}
+  .en{font-family:var(--mono);font-size:.86em;background:#eef2f7;border-radius:5px;padding:1px 5px;direction:ltr;display:inline-block;unicode-bidi:isolate}
+  .term{font-weight:700;color:#0b3d91}
+  .muted{color:var(--muted);font-size:.9rem}
+
+  /* boxes */
+  .box{border-radius:12px;padding:12px 14px;margin:12px 0;border:1px solid var(--line);background:#fbfcfe}
+  .box p:first-child,.box ul:first-child,.box ol:first-child{margin-top:0}
+  .box p:last-child,.box ul:last-child,.box ol:last-child{margin-bottom:0}
+  .box .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.2px;padding:2px 8px;border-radius:999px;margin-bottom:6px}
+  .box.def{background:var(--accent-soft);border-color:#c9d9ff}
+  .box.def .tag{background:var(--accent);color:#fff}
+  .box.tip{background:var(--green-soft);border-color:#c2e6df}
+  .box.tip .tag{background:var(--green);color:#fff}
+  .box.warn{background:var(--amber-soft);border-color:#f2e2b6}
+  .box.warn .tag{background:var(--amber);color:#fff}
+  .box.err{background:var(--red-soft);border-color:#f6cfc9}
+  .box.err .tag{background:var(--red);color:#fff}
+  .box.weak{background:#f4f0ff;border-color:#d9d2f7}
+  .box.weak .tag{background:#5b21b6;color:#fff}
+
+  /* tables */
+  .tw{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;min-width:420px;font-size:.87rem;background:#fff}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{background:#f1f5f9;font-weight:700;font-size:.82rem;color:#334155;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  td.ltr,th.ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:.82rem}
+  .num-col{font-family:var(--mono);direction:ltr;text-align:center}
+
+  /* formula */
+  .formula{font-family:var(--mono);direction:ltr;text-align:center;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.86rem;overflow-x:auto}
+  .formula b{color:#93c5fd}
+
+  /* gantt */
+  .gantt{margin:14px 0 4px;direction:ltr}
+  .gantt .row{display:flex;height:44px;border-radius:9px;overflow:hidden;border:1px solid #cbd5e1}
+  .gantt .blk{display:grid;place-items:center;font-weight:700;font-size:.8rem;color:#0b1220;border-left:1px solid rgba(0,0,0,.08);font-family:var(--mono)}
+  .gantt .axis{display:flex;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:3px}
+  .gantt .axis span{flex:1;text-align:left}
+  .gantt .axis span:last-child{flex:0 0 auto}
+  .c1{background:#dbeafe}.c2{background:#dcfce7}.c3{background:#fef3c7}.c4{background:#fae8ff}.c5{background:#ffe4e6}
+
+  /* answers */
+  details{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+  details summary{cursor:pointer;font-size:.85rem;font-weight:700;color:var(--accent);list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"▸ ";color:var(--accent)}
+  details[open] summary::before{content:"▾ "}
+  details p{margin:8px 0 2px;font-size:.92rem}
+
+  /* q list */
+  .q{margin:10px 0;padding-right:12px;border-right:2px solid #dbe3ef}
+  .q .stem{font-weight:600}
+  .opts{margin:6px 0 0;padding-right:18px;font-size:.9rem}
+  .opts li{margin:3px 0}
+
+  .top{position:fixed;inset-inline-end:16px;bottom:18px;background:var(--accent);color:#fff;border-radius:999px;padding:10px 14px;font-size:.82rem;box-shadow:0 8px 22px rgba(29,78,216,.35);z-index:30}
+  footer{text-align:center;color:var(--muted);font-size:.78rem;padding:26px 10px 10px}
+  @media (max-width:420px){
+    body{font-size:15.5px}
+    section{padding:15px 13px;border-radius:15px}
+    header.hero h1{font-size:1.25rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="inner">
+    <h1>ملخص محاضرات Operating System</h1>
+    <p>د. غادة فتحي — 6 محاضرات + CPU Scheduling + SJF + SRTF · شرح بالعربي بالمصري والمصطلحات بالإنجليزي</p>
+    <div class="badges">
+      <span class="badge">9 ملفات</span>
+      <span class="badge">144 صفحة</span>
+      <span class="badge">بنفس ترتيب السلايدات</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="rail">
+    <a href="#l1"><b>1</b> مقدمة ونظرة عامة</a>
+    <a href="#l2"><b>2</b> بدء التشغيل والانقطاعات</a>
+    <a href="#l3"><b>3</b> I/O والميموري</a>
+    <a href="#l4"><b>4</b> معمارية الحاسوب</a>
+    <a href="#l5"><b>5</b> الأوضاع والعمليات</a>
+    <a href="#l6"><b>6</b> بنك أسئلة المراجعة</a>
+    <a href="#l7"><b>7</b> CPU Scheduling</a>
+    <a href="#l8"><b>8</b> SJF</a>
+    <a href="#l9"><b>9</b> SRTF</a>
+    <a href="#notes">ملاحظات</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<section id="weak">
+  <h2><span class="num">!</span> نقط ضعفك — خلّيها قدامك</h2>
+  <p class="src">ثابتة في كل مرة تراجع فيها</p>
+
+  <div class="box weak">
+    <span class="tag">1) process states</span>
+    <p>حالات الـ process (new / ready / running / waiting / terminated) <b>مش موجودة في الست محاضرات دي</b>. اللي عندنا: تعريف الـ process إنه program in execution، والـ program passive والـ process active، والـ resources اللي بياخدها. والمراجعة (Lecture 6) فيها سؤال True/False عن "active state" وإنه مش معناها إن الـ process متسطّبة على الجهاز. يعني الرسمة الكلاسيكية للحالات لازم تراجعها من مصدر تاني — مش موجودة هنا ومش هألّفها.</p>
+  </div>
+
+  <div class="box weak">
+    <span class="tag">2) scheduling criteria</span>
+    <p>خمسة معايير للحكم على أي scheduler (تفصيلهم في <a href="#l7">القسم 7</a>):</p>
+    <ul>
+      <li><span class="term">CPU utilization</span> — نخلي الـ CPU مشغول قد ما نقدر → <b>MAXIMIZE</b></li>
+      <li><span class="term">Throughput</span> — عدد العمليات اللي بتخلص في وحدة وقت → <b>MAXIMIZE</b></li>
+      <li><span class="term">Turnaround time</span> — الوقت الكلي لعملية من أول ما تبدأ لآخر ما تخلص → <b>MINIMIZE</b></li>
+      <li><span class="term">Waiting time</span> — الوقت اللي قعدته العملية في الـ ready queue → <b>MINIMIZE</b></li>
+      <li><span class="term">Response time</span> — من الطلب لحد أول رد فعل (أول مرة تاخد CPU) → <b>MINIMIZE</b></li>
+    </ul>
+    <p class="muted">المحاضرة بتقول صريح: هنستخدم الـ waiting time للمقارنة بين الـ algorithms.</p>
+  </div>
+
+  <div class="box weak">
+    <span class="tag">3) الرياضة بتاعة الجدولة</span>
+    <p>الخمسة اللي بيتحسبوا لكل process — لو حفظتهم حفظت نص الدرجات:</p>
+    <div class="formula"><b>ST</b> = start time · <b>CT</b> = ST + BT · <b>TAT</b> = CT − AT · <b>WT</b> = TAT − BT · <b>RT</b> = ST − AT</div>
+    <p>وفي <b>SRTF</b> (preemptive) في فرق مهم: <span class="en">CT</span> = نهاية <b>آخر بلوك</b> في الـ Gantt (مش ST+BT)، لأن العملية بتتقسم. و<span class="en">RT</span> = أول مرة بس تاخد الـ CPU.</p>
+    <p class="muted">مثال محلول بالكامل لكل نوع: FCFS في القسم 7، SJF في القسم 8، SRTF في القسم 9.</p>
+  </div>
+</section>
+
+<section id="l1">
+  <h2><span class="num">1</span> Lecture 1 — مقدمة ونظرة عامة</h2>
+  <p class="src">ملف: UdmZJe… (3).pdf · 15 صفحة · أول 13 صفحة صور شرحتها بالكلام</p>
+
+  <h3>بيانات المادة (Course Information)</h3>
+  <ul>
+    <li>المحاضر: <b>Dr. Ghada Fathy</b>.</li>
+    <li><span class="en">Credit hours (2)</span> — ساعتين معتمدة.</li>
+    <li>التوزيع من 100 درجة: <b>Class work and attendance = 30</b>، <b>Midterm = 20</b>، <b>Final = 50</b>.</li>
+    <li>الكتاب المرجعي: <span class="en">Operating System Concepts (9th Edition)</span>.</li>
+  </ul>
+  <p class="muted">فكرة سريعة: 30 درجة أعمال سنة يعني الحضور والكلام في السكشن مش رفاهية.</p>
+
+  <h3>جدول محتويات المحاضرة</h3>
+  <p>أربع نقاط: <b>What is the OS</b> — <b>Computer System Structure</b> — <b>What should the operating system prioritize</b> — <b>Main Components of a Computer System</b>.</p>
+
+  <h3>What is an Operating System?</h3>
+  <p>السلايد دي فيها أربع زوايا لنفس الحاجة، وكل زاوية بتكمّل التانية:</p>
+  <ul>
+    <li><span class="term">Intermediary Program Role</span> — الـ OS هو الوسيط بين المستخدم والهاردوير اللي تحته. هو الجسر اللي بيغطي الفراغ بين الاتنين.</li>
+    <li><span class="term">User Program Execution</span> — من أهم أهدافه إنه ينفّذ برامج المستخدم <b>بكفاءة</b>، ويسهّل عليه إنه يحل مشاكله الحسابية.</li>
+    <li><span class="term">System Usability Focus</span> — يخلي التعامل مع الجهاز مريح وبديهي لكل المستخدمين.</li>
+    <li><span class="term">Hardware Efficiency Maximization</span> — يستخدم موارد الهاردوير بأعلى كفاءة ممكنة.</li>
+  </ul>
+  <div class="box tip">
+    <span class="tag">بالبلدي</span>
+    <p>الـ OS راجل في النص: من ناحية بيخلي الجهاز <b>ساهل</b> للمستخدم، ومن ناحية تانية بيخلي الهاردوير <b>مشغول ومستغل</b> صح. لو شيلته، مفيش حد هيوزّع الـ CPU ولا الذاكرة ولا هتفهم الجهاز أصلاً.</p>
+  </div>
+
+  <h3>Computer System Structure</h3>
+  <p>الجهاز مقسوم أربع طبقات فوق بعض، والسلايد رسمتها على شكل راس (head) من فوق لتحت:</p>
+  <ol>
+    <li><span class="term">Hardware</span> — بيوفّر الموارد الأساسية: CPU، memory، I/O devices.</li>
+    <li><span class="term">Operating System</span> — بيتحكم في استخدام الهاردوير وينسّقه بين البرامج والمستخدمين.</li>
+    <li><span class="term">Application Programs</span> — بتحدد إزاي الموارد تتستخدم لحل مشاكل المستخدم (Word، متصفح، لعبة).</li>
+    <li><span class="term">Users</span> — ناس أو أجهزة أو حواسيب تانية بتتعامل مع النظام.</li>
+  </ol>
+  <p class="muted">الترتيب نفسه هو اللي بيتسأل عليه: الهاردوير تحت خالص، والمستخدم فوق خالص، والـ OS في النص بيلف حوالين كل حاجة.</p>
+
+  <h3>Computer System Operation</h3>
+  <p>السلايد رسمة توضّح مين بيكلم مين:</p>
+  <ul>
+    <li>فوق: <b>You (Users)</b> — أكتر من مستخدم.</li>
+    <li>تحتهم: <b>Apps &amp; Tools (System / Application Programs)</b> — Compiler، Assembler، Text Editor، Database System.</li>
+    <li>في النص: <b>Operating System = Manager</b> — وبيلف حواليه أربع وظايف: <span class="en">Controls access</span>، <span class="en">Allocates resources</span>، <span class="en">Ensures security</span>، <span class="en">Schedules &amp; coordinates</span>.</li>
+    <li>تحت: <b>Hardware = Resources</b> — CPU (processing)، RAM (memory)، Storage (data)، Devices (I/O).</li>
+  </ul>
+  <div class="box tip">
+    <span class="tag">تشبيه السلايد</span>
+    <p>الـ OS زي <b>إشارة المرور (traffic controller)</b>: بيحدد مين ياخد أنهي resource وامتى. والسؤال اللي في آخر السلايد: لو الـ OS اختفى، إيه 3 حاجات مش هتقدر تعملها؟ (مثلاً: تفتح برنامج، تحفظ ملف، توصّل نت — كلها محتاجة حد يوزّع الجهاز بين البرامج).</p>
+  </div>
+
+  <h3>What should the operating system prioritize?</h3>
+  <p>خمس أولويات، وكل جهاز بيفضّل واحدة على حسب استخدامه:</p>
+  <div class="tw">
+    <table>
+      <tr><th>الأولوية</th><th>المعنى</th></tr>
+      <tr><td><b>User Convenience</b></td><td>التركيز على سهولة الاستخدام والأداء للمستخدم الفرد.</td></tr>
+      <tr><td><b>Shared Resource Management</b></td><td>موازنة رضا المستخدمين مع توزيع الموارد بكفاءة في الأنظمة المشتركة.</td></tr>
+      <tr><td><b>Dedicated Resource Utilization</b></td><td>تحسين استخدام الموارد المخصّصة، مع دمج موارد السيرفرات المشتركة.</td></tr>
+      <tr><td><b>Resource Efficiency</b></td><td>أولوية للاستخدام والبطارية في الأجهزة المحدودة الموارد (embedded).</td></tr>
+      <tr><td><b>No User Interface</b></td><td>تصميم لأجهزة embedded بشوية أو بدون أي تفاعل من المستخدم.</td></tr>
+    </table>
+  </div>
+
+  <h3>Main Components of a Computer System</h3>
+  <p>السلايد صورة لأجزاء الجهاز الفيزيائية، وكل جزء متسمّى: <b>RAM</b>، <b>Expansion cards</b>، <b>Motherboard</b>، <b>CPU cooler</b>، <b>CPU</b>، <b>SSD</b>، <b>HDD</b>، <b>Computer case</b>، <b>PSU</b> (مصدر الطاقة)، <b>Speakers</b>، <b>Keyboard</b>، <b>Monitor</b>، <b>Mouse</b>.</p>
+  <p class="muted">يعني: الـ case هو الصندوق اللي بيلم كل ده، والـ motherboard هي اللوحة اللي بتوصلهم، والـ PSU بيغذّيهم بالكهربا، والـ CPU cooler بيبرد المعالج.</p>
+
+  <h3>The CPU — عقل الجهاز</h3>
+  <p>الـ <span class="term">CPU (Central Processing Unit)</span> بينفّذ التعليمات ويعالج البيانات، وشغال مع الـ memory والـ storage عشان تشغّل برامجك. بيتكوّن من تلات أجزاء:</p>
+  <ul>
+    <li><span class="term">ALU — Arithmetic Logic Unit</span>: العمليات الحسابية (جمع، طرح، ضرب، قسمة) والمنطقية (AND، OR، NOT)، وبيشتغل على بيانات جاية من الـ registers.</li>
+    <li><span class="term">CU — Control Unit</span>: بيجيب التعليمات من الـ memory، بيفكّها (decodes)، وبيبعت إشارات تحكم للـ ALU والـ registers والـ memory وأجهزة الـ I/O.</li>
+    <li><span class="term">Registers</span>: ذاكرة صغيرة جداً وسريعة جداً جوّه الـ CPU، بتحفظ البيانات والتعليمات والعناوين مؤقتاً. منها <span class="en">PC</span> (Program Counter) و<span class="en">IR</span> (Instruction Register) وgeneral-purpose registers.</li>
+  </ul>
+  <p>دورة التنفيذ على مثال <b>5 + 3</b> زي ما السلايد كاتباها:</p>
+  <ol>
+    <li><span class="term">Fetch</span> — الـ CPU بيجيب التعليمية من الـ memory ويحطها في الـ IR.</li>
+    <li><span class="term">Decode</span> — الـ CU بيفكّ التعليمية ويقول للـ ALU تعمل إيه.</li>
+    <li><span class="term">Execute</span> — الـ ALU بتنفّذ (5 + 3 = 8).</li>
+    <li><span class="term">Store</span> — النتيجة بتتحفظ في register (أو في الذاكرة) للاستخدام بعدين.</li>
+  </ol>
+  <div class="box tip">
+    <span class="tag">Quick Check من السلايد</span>
+    <p>مين المسؤول عن <b>decoding</b> التعليمية؟ الإجابة <b>CU</b> (الـ ALU بتحسب، والـ registers بتخزّن). والسلايد بتلخّصها: <span class="en">CPU = ALU + CU + Registers</span>.</p>
+  </div>
+
+  <h3>Storage Hierarchy</h3>
+  <p>خمس مستويات من الأسرع للأبطأ (ومن الأصغر للأكبر):</p>
+  <div class="tw">
+    <table>
+      <tr><th>المستوى</th><th>وصف السلايد</th></tr>
+      <tr><td><b>Registers</b></td><td>أسرع وأصغر ذاكرة، جوّه الـ CPU نفسه.</td></tr>
+      <tr><td><b>Cache</b></td><td>ذاكرة صغيرة وسريعة، موجودة قريب من الـ CPU.</td></tr>
+      <tr><td><b>RAM</b></td><td>تخزين مؤقت للبرامج والبيانات الشغالة.</td></tr>
+      <tr><td><b>ROM</b></td><td>تخزين دائم للـ firmware وتعليمات الـ boot.</td></tr>
+      <tr><td><b>Secondary Storage</b></td><td>تخزين طويل المدى على hard disks أو SSDs.</td></tr>
+    </table>
+  </div>
+  <p class="muted">الترتيب ده بيتكرر تاني في المحاضرة 3 (storage-device hierarchy) وبنسأل عليه كتير، فخلّيه في دمك: registers → cache → RAM → ROM → secondary.</p>
+
+  <h3>Input/Output Devices</h3>
+  <ul>
+    <li><span class="term">Input Devices</span> — بتدخّل بيانات للنظام. أمثلة السلايد: Keyboard، Mouse، Scanner، Microphone، Webcam، Joystick، Light Pen، Touchpad، Barcode Scanner، Graphics Tablet.</li>
+    <li><span class="term">Output Devices</span> — بتعرض أو بتطلع بيانات من النظام. أمثلة: Monitor، Printer، Headphones، Projector، Plotter، LED Display، Braille Display.</li>
+    <li><span class="term">I/O Controllers</span> — مكوّنات بتدير تدفّق البيانات بين الأجهزة (هي نفس فكرة الـ device controller اللي جاية في المحاضرة 2).</li>
+  </ul>
+
+  <h3>The System Bus</h3>
+  <p>الـ <span class="term">system bus</span> هو مسار الاتصال اللي بيوصل الـ CPU بالـ memory وأجهزة الـ I/O. السلايد بتشبّهه بالطريق السريع، وبتقسّمه تلات buses:</p>
+  <div class="tw">
+    <table>
+      <tr><th>Bus</th><th>بيشيل إيه</th><th>تفاصيل</th></tr>
+      <tr><td><b>Data Bus</b></td><td>البيانات نفسها (تعليمات أو قيم)</td><td>غالباً في الاتجاهين. عرضه 8 / 16 / 32 / 64 bit حسب النظام. مثال: إرسال القيمة 25 من الذاكرة للـ CPU.</td></tr>
+      <tr><td><b>Address Bus</b></td><td>عنوان البيانات أو التعليمية</td><td>غالباً اتجاه واحد (من الـ CPU للذاكرة أو للـ I/O). عرضه بيحدد أقصى حجم ذاكرة: 32-bit → 4 GB. مثال: عنوان 0x1000.</td></tr>
+      <tr><td><b>Control Bus</b></td><td>إشارات التحكم (read، write، interrupt، clock)</td><td>غالباً في الاتجاهين حسب الإشارة، وعرضه بيختلف من نظام لنظام.</td></tr>
+    </table>
+  </div>
+  <p class="muted">الخلاصة اللي على السلايد: data → إيه البيانات؟ address → فين؟ control → تعمل إيه؟</p>
+
+  <h3>Network Interface</h3>
+  <p>مقارنة بسيطة بين نوعين من كروت الشبكة:</p>
+  <ul>
+    <li><span class="term">LAN Cards</span> — بتخلي فيه اتصال <b>سلكي</b> (wired).</li>
+    <li><span class="term">Wi-Fi Cards</span> — بتخلي فيه اتصال <b>لاسلكي</b> (wireless).</li>
+  </ul>
+
+  <h3>Operating System Definition — آخر سلايد</h3>
+  <p>التعريف الرسمي اللي بيتسأل عليه حرفياً: الـ OS بيوصف بحاجتين في نفس الوقت:</p>
+  <div class="box def">
+    <span class="tag">التعريف</span>
+    <p><b>1) Resource allocator:</b> بيدير كل الموارد، وبيقرر بين الطلبات المتعارضة عشان يوصل لاستخدام <b>كفء وعادل</b> للموارد.</p>
+    <p><b>2) Control program:</b> بيتحكم في تنفيذ البرامج، عشان يمنع الأخطاء والاستخدام الغلط للجهاز.</p>
+  </div>
+  <p class="muted">جملة بتحب تيجي في الامتحان: الـ OS هو الـ <b>intermediary</b> بين المستخدم والهاردوير — والاتنين دول (allocator + control program) هما اللي بيوصفوه.</p>
+</section>
+
+<section id="l2">
+  <h2><span class="num">2</span> Lecture 2 — بدء التشغيل والانقطاعات</h2>
+  <p class="src">ملف: lJRDSL… (2).pdf · 12 صفحة</p>
+
+  <p>محتويات المحاضرة: <b>Computer Startup</b> — <b>Computer System Organization</b> — <b>Computer System Operation</b> — <b>Interrupt</b>.</p>
+
+  <h3>Computer Start Up — الـ bootstrap program</h3>
+  <ul>
+    <li>بيتحمّل أول ما الجهاز يشتغل (power-up) أو يعمل reboot.</li>
+    <li>متخزّن عادةً في الـ <b>BIOS (Basic Input Output System)</b> اللي موجود في <b>ROM</b>، واللي بنسميه <span class="term">firmware</span>.</li>
+    <li>بيعمل <b>initialize</b> لكل جوانب النظام.</li>
+    <li>بيحمّل <span class="term">operating system kernel</span> ويبدأ التنفيذ.</li>
+  </ul>
+
+  <h4>الخمس خطوات اللي على السلايد (What happens when you turn on a computer)</h4>
+  <ol>
+    <li><b>Power ON</b> — بتدوس زر التشغيل، الجهاز بياخد كهربا ويبدأ، والـ CPU بيبدأ ينفّذ تعليمات من مكان ثابت في الذاكرة (الـ firmware).</li>
+    <li><b>Bootstrap Program Starts</b> — برنامج صغير متخزّن في الـ firmware (ROM/Flash) بيشتغل أوتوماتيك.</li>
+    <li><b>Initialize Hardware</b> — البرنامج بيفحص ويعمل تهيئة للمكوّنات الأساسية: CPU، Memory (RAM)، Display، Storage (Disk/SSD)، Keyboard… وده اللي اسمه <span class="term">POST — Power On Self Test</span>.</li>
+    <li><b>Load the OS Kernel</b> — بعد التهيئة، البرنامج بيلاقي نظام التشغيل على الـ storage (hard disk / SSD) وبيحمّل الـ kernel في الـ RAM.</li>
+    <li><b>Operating System Starts</b> — الـ CPU بيبدأ ينفّذ kernel الـ OS، اللي بيكمّل تحميل باقي النظام وبيشغّل system services وواجهة المستخدم.</li>
+  </ol>
+  <div class="box tip">
+    <span class="tag">الخلاصة</span>
+    <p>الـ bootstrap program هو <b>أول برنامج بيصحّي الجهاز ويشغّل الـ OS</b>: بيشتغل أوتوماتيك عند التشغيل، متخزّن في firmware (ROM/Flash)، بيعمل POST، بيلاقي الـ OS على الـ storage، بيحمّل الـ kernel في الـ RAM ويسلّمه التحكم. أمثلته: BIOS أو UEFI.</p>
+  </div>
+
+  <h3>Computer System Organization</h3>
+  <p>نظام الحاسوب بيتكوّن من: <b>CPU واحد أو أكتر</b>، <b>memory</b>، و<b>I/O devices</b> — كلهم شغالين في نفس الوقت (concurrently) وبيتواصلوا من خلال وصلات مشتركة زي الـ <b>bus</b>.</p>
+  <p>و<span class="term">Device controller</span> هو هاردوير بيدير الاتصال بين النظام ونوع معيّن من الأجهزة.</p>
+  <div class="box def">
+    <span class="tag">سؤال السلايد</span>
+    <p><b>ليه الـ CPU مش بيتحكم في كل جهاز مباشرة؟</b> لأن الـ CPU بيطلب من الـ device controller ينفّذ المهمة ويقوم هو يعمل حاجة تانية — وده بالظبط معنى <b>Concurrent execution</b>: الـ CPU والجهاز بيشتغلوا في نفس الوقت بدل ما المعالج يستنى.</p>
+  </div>
+
+  <h3>Computer System Operation</h3>
+  <h4>Concurrent Execution — التنفيذ المتوازي</h4>
+  <p>الـ CPU وأجهزة الـ I/O بيعملوا في نفس الوقت. الـ CPU مش لازم يقعد ساكت يعمل ولا حاجة وهو مستني جهاز يخلّص. على السلايد:</p>
+  <ul>
+    <li>CPU → بيعالج التعليمات</li>
+    <li>Disk → بيقرأ بيانات</li>
+    <li>Keyboard → بياخد إدخال</li>
+    <li>CPU → Disk Controller → Disk (الـ CPU بيكلم الكنترولر، والكنترولر بيكلم القرص)</li>
+  </ul>
+
+  <h4>Device Controllers و Local Buffers</h4>
+  <p>الـ device controller هو هاردوير بيدير نوع معيّن من أجهزة الـ I/O. والـ <span class="term">local buffer</span> مساحة تخزين مؤقتة صغيرة بتتستخدم وقت نقل البيانات، والكنترولر عنده buffer خاص بيه. السلايد بتشبّهه بـ <b>«صالة انتظار للبيانات»</b>.</p>
+  <p>مسار البيانات في الرسمة: <span class="en">Disk → Disk Controller → Controller Buffer → RAM</span>.</p>
+
+  <h4>Data Transfer — والـ Interrupt</h4>
+  <p>لما الـ CPU يحتاج ينقل بيانات بين الذاكرة وbuffer الكنترولر، فيه سؤال: هل يقعد يستنى؟ مثال السلايد: الـ CPU بيقول للقرص <i>"اقرأ الملف ده"</i>، والقرص ممكن ياخد وقت. هل الـ CPU يفضل يسأل <i>"خلصت؟ خلصت؟"</i>؟</p>
+  <p>الإجابة: لأ. الـ CPU بيكمّل شغل تاني، ولما القرص يخلص، الـ <b>device controller</b> بيبعت <span class="term">interrupt</span> للـ CPU. والـ interrupt هو: الجهاز بيقول للـ CPU إن فيه حدث أو عملية محتاجة انتباه.</p>
+
+  <h3>Common Functions of Interrupts</h3>
+  <ul>
+    <li>الـ interrupt بينقل التحكم لـ <span class="term">interrupt service routine</span> عن طريق الـ <span class="term">interrupt vector</span>، اللي بيحتوي على عناوين كل الـ service routines.</li>
+    <li><b>ملاحظة السلايد:</b> الـ <span class="term">ISR (Interrupt Service Routine)</span> هو جزء من كود الـ OS معمول مخصوص عشان يتعامل مع interrupt معيّن.</li>
+    <li>معمارية الـ interrupt لازم <b>تحفظ عنوان التعليمية اللي اتقاطعت</b>.</li>
+  </ul>
+  <p>الرسمة على السلايد (Interrupt Vector → Memory): الـ vector عبارة عن جدول أرقام، كل رقم بيشاور على ISR في الذاكرة — مثلاً 10 → Print ISR، 100 → Display ISR، 150 → Read ISR. فلما يجي interrupt رقم معيّن، الـ CPU يروح على العنوان اللي في الجدول على طول.</p>
+
+  <h3>Interrupt Handling</h3>
+  <p>مثال السلايد: الـ CPU بينفّذ Instruction 1، 2، 3 (وهو واقف عند 3)، فجأة يجي <b>keyboard interrupt</b>. الـ CPU لازم يسيب البرنامج مؤقتاً وينفّذ الـ keyboard ISR، وبعدين يعرف: <i>"كنت فين قبل الـ interrupt؟"</i> — فالميكانيزم بيحفظ معلومات التنفيذ الحالي، وأهمها <b>عنوان التعليمية اللي هيكمّل منها</b>.</p>
+  <div class="box def">
+    <span class="tag">Trap / Exception</span>
+    <p><span class="term">Trap أو Exception</span> = interrupt <b>مولّد بالسوفتوير</b>، سببه إما خطأ (error) أو طلب من المستخدم (user request).</p>
+    <p>وجملة السلايد المهمة: <b>«An operating system is interrupt-driven»</b> — الـ OS مبني على الـ interrupts، بيرد على إشارات من الهاردوير أو السوفتوير.</p>
+  </div>
+  <p>ولما يحصل interrupt، الـ OS بيحافظ على <span class="term">state</span> الـ CPU عن طريق تخزين الـ <b>registers</b> والـ <b>program counter</b>. وفيه أجزاء كود منفصلة بتحدد الإجراء المطلوب لكل نوع interrupt (زي ما السلايد رسمتها P1 P2 P3 … Pn بترجع P1 تاني بعد ما تخلص الباقي).</p>
+  <div class="box tip">
+    <span class="tag">اربطها</span>
+    <p>الـ <b>Program Counter (PC)</b> هيرجع تاني في المحاضرة 3 في جدول المكوّنات، وفي المحاضرة 5 كـ <b>thread = program counter واحد</b>. خد بالك من الربط ده، هو بيتسأل.</p>
+  </div>
+</section>
+
+<section id="l3">
+  <h2><span class="num">3</span> Lecture 3 — I/O Structure والميموري والكاش</h2>
+  <p class="src">ملف: CRUtzu… (2).pdf · 17 صفحة · صفحة DMA وصفحة وحدات التخزين وصفحة الـ hierarchy صور شرحتها بالكلام</p>
+
+  <p>محتويات المحاضرة: <b>I/O Structure</b> — <b>The main structure of memory</b> — <b>The differences between memory types</b> — <b>The memory hierarchy</b> — <b>Caching Memory</b>.</p>
+
+  <h3>I/O Structure — يعني إيه؟</h3>
+  <p>الـ I/O Structure بتوصف إزاي الـ OS بيدير الاتصال بين الجهاز والأجهزة الخارجية: keyboard، mouse، disk، printer.</p>
+
+  <h4>1) Synchronous I/O (Blocking)</h4>
+  <p>بعد ما الـ I/O يبدأ، التحكم بيرجع لبرنامج المستخدم <b>بس لما الـ I/O يخلص</b>. ونتايجه على السلايد:</p>
+  <ul>
+    <li><span class="en">Wait instruction</span> بتخلّي الـ CPU عاطل — المعالج بيبطّل يعمل شغل مفيد لحد ما الـ I/O يخلص.</li>
+    <li><span class="en">Wait loop</span> (contention for memory access) — أحياناً بدل ما يقعد ساكت، الـ CPU بيفضل يسأل الجهاز باستمرار (polling) إذا خلّص ولا لأ، وده بيضيّع CPU cycles.</li>
+    <li><b>At most one I/O request is outstanding</b> — لأن الـ CPU مستني كل I/O يخلص، مش قادر يعمل تداخل بين أكتر من عملية.</li>
+    <li><b>النتيجة:</b> أداء بطيء، لأن الـ CPU والـ I/O مش شغالين بالتوازي.</li>
+  </ul>
+
+  <h4>2) Asynchronous I/O (Non-blocking)</h4>
+  <p>بعد ما الـ I/O يبدأ، التحكم بيرجع لبرنامج المستخدم <b>من غير ما يستنى</b>. وفيه حاجتين مساعدتين:</p>
+  <ul>
+    <li><span class="term">System call</span> — طريقة البرنامج بيطلب بيها خدمة من الـ OS.</li>
+    <li><span class="term">Device-status table</span> — جدول الـ OS بتحتفظ فيه بمعلومات عن كل جهاز I/O: النوع (disk، printer، keyboard…)، العنوان (location أو controller port)، الحالة (idle، busy، error…). الجدول ده بيساعد الـ OS تدير أكتر من جهاز وتعرف حالة كل واحد.</li>
+    <li><b>النتيجة:</b> الـ CPU يقدر يعمل شغل تاني وهو مستني الـ I/O → أداء أحسن وmultitasking.</li>
+  </ul>
+
+  <h4>مقارنة Synchronous و Asynchronous</h4>
+  <div class="tw">
+    <table>
+      <tr><th>Mode</th><th>التحكم بيرجع للمستخدم امتى</th><th>سلوك الـ CPU</th><th>I/O overlap</th><th>الاستخدام</th></tr>
+      <tr><td><b>Synchronous I/O</b></td><td>بعد ما الـ I/O يخلص</td><td>بيستنى أو بيلف (loops)</td><td>لأ</td><td>برامج بسيطة وأنظمة صغيرة</td></tr>
+      <tr><td><b>Asynchronous I/O</b></td><td>على طول بعد ما الـ I/O يبدأ</td><td>بينفّذ مهام تانية</td><td>أيوه</td><td>أنظمة multitasking وOS حديثة</td></tr>
+    </table>
+  </div>
+
+  <h4>Device-Status Table و ISR و PC</h4>
+  <div class="tw">
+    <table>
+      <tr><th>المكوّن</th><th>هو إيه</th><th>وظيفته</th></tr>
+      <tr><td><b>Device-Status Table</b></td><td>data structure الـ OS بتحتفظ بيها</td><td>بتخزّن معلومات أجهزة الـ I/O وحالتها</td></tr>
+      <tr><td><b>ISR</b></td><td>كود خاص بيتنفّذ لما يحصل interrupt، ومربوط بالـ interrupt vector</td><td>يتعامل مع الـ interrupt ويرد على الحدث</td></tr>
+      <tr><td><b>Program Counter (PC)</b></td><td>register في الـ CPU</td><td>بيخزّن عنوان التعليمية الجاية اللي هتتنفّذ</td></tr>
+    </table>
+  </div>
+
+  <h3>Direct Memory Access (DMA)</h3>
+  <p>الـ <span class="term">DMA</span> تقنية بتخلي أجهزة I/O السريعة (disks، network cards، sound cards) تبعت أو تستقبل بيانات <b>مباشرة من/إلى الـ main memory</b> من غير ما الـ CPU يتدخل في كل كلمة (word).</p>
+  <h4>ليه محتاجين DMA؟</h4>
+  <p>في الـ I/O العادي: الـ CPU بيقرأ البيانات من الجهاز <b>كلمة كلمة</b>، وبعدين يكتبها في الـ main memory. وده بيتكرر لكل كلمة — يعني الـ CPU مشغول طول الوقت.</p>
+  <p>في الـ DMA: الـ <b>device controller</b> بينقل <b>بلوكات</b> بيانات من الـ buffer storage على الـ main memory <b>من غير تدخّل من الـ CPU</b>. والنتيجة الأهم: <b>interrupt واحد لكل بلوك</b> بدل interrupt لكل بايت.</p>
+  <h4>الرسمة (شرحها بالكلام)</h4>
+  <p>على اليمين دورة كاملة مرقّمة على السلايد:</p>
+  <ol>
+    <li>الـ CPU بيعمل برمجة للـ DMA controller (بيحطّله Address وCount وControl).</li>
+    <li>الـ DMA controller بيطلب نقل البيانات للذاكرة.</li>
+    <li>البيانات بتتنقل (من الـ disk controller buffer للـ main memory) عبر الـ bus.</li>
+    <li>الـ DMA controller بيبعت Ack، ولما يخلص بيبعت interrupt للـ CPU.</li>
+  </ol>
+  <p>وعلى الشمال: الـ CPU متوصّل بالـ main memory عبر الـ Data Bus، والـ DMA Controller متوصّل بـ Device Controllers كتير (USB Drive، Disk، Printer) — كل واحد بيتحكم في جهازه.</p>
+
+  <h3>Storage Definitions and Notation Review — وحدات التخزين</h3>
+  <p>السلايد صورة لجدول وحدات، وده محتواها:</p>
+  <ul>
+    <li><span class="term">BIT (b)</span> — أصغر وحدة تخزين، بتاخد قيمتين: 0 أو 1. كل حاجة في الكمبيوتر بتتخزن كـ bits.</li>
+    <li><span class="term">BYTE (B)</span> — البايت = 8 bits، وهي الوحدة الشائعة لقياس حجم الملفات والتخزين.</li>
+    <li><span class="term">WORD</span> — الحجم الطبيعي للـ CPU، بيعتمد على معمارية الجهاز. مثال: word بحجم 64-bit = 8 bytes.</li>
+    <li>السلّم: <span class="en">1 KB = 1,024 bytes · 1 MB = 1,024 KB · 1 GB = 1,024 MB · 1 TB = 1,024 GB · 1 PB = 1,024 TB</span>.</li>
+    <li>ملاحظة السلايد: دي وحدات binary (KIB, MIB, GIB, TIB, PIB هي القوى الرسمية لـ 1,024)، لكن decimal KB/MB/GB ممكن تعني قوى 1,000.</li>
+    <li>وتمييز مهم: <b>حجم التخزين</b> بيتقاس بالـ bytes، لكن <b>سرعة الشبكة</b> بتتقاس بـ bits per second (b/s).</li>
+  </ul>
+
+  <h3>Storage Structure</h3>
+  <ul>
+    <li><span class="term">Main memory</span> — هي وسيط التخزين الكبير الوحيد اللي الـ CPU بيوصله <b>مباشرة</b>. ومنها:
+      <ul>
+        <li><b>RAM (Random Access Memory)</b> — عادةً <b>volatile</b> (بتضيع لما الكهربا تقطع).</li>
+        <li><b>ROM (Read-Only Memory)</b> — <b>nonvolatile</b> (بتحتفظ بالبيانات).</li>
+      </ul>
+    </li>
+    <li><span class="term">Secondary storage</span> — امتداد للـ main memory، بيوفّر سعة تخزين كبيرة وغير متطايرة (nonvolatile). ونوعين:
+      <ul>
+        <li><b>Hard disks</b> — أقراص معدنية أو زجاجية صلبة مغطّاة بمادة تسجيل مغناطيسية. سطح القرص منطقياً مقسوم لـ <b>tracks</b>، والـ tracks مقسومة لـ <b>sectors</b>. والـ <b>disk controller</b> هو اللي بيحدد التفاعل المنطقي بين الجهاز والكمبيوتر.</li>
+        <li><b>Solid-state disks (SSD)</b> — أسرع من الهارد ديسك، nonvolatile، وبتقنيات مختلفة، وبتنتشر أكتر.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>Storage Hierarchy</h3>
+  <ul>
+    <li><span class="term">Caching</span> — نسخ المعلومات في نظام تخزين أسرع؛ والـ main memory ممكن تُعتبر <b>cache للـ secondary storage</b>.</li>
+    <li>أنظمة التخزين منظّمة في hierarchy على حسب: <b>السرعة</b>، <b>التكلفة</b>، <b>عدم التطاير (volatility)</b>.</li>
+  </ul>
+
+  <h3>Caching — الكاش</h3>
+  <p>الكاش = تخزين مؤقت للبيانات اللي بتتستخدم كتير في تخزين أسرع، عشان النظام يوصلها بسرعة بدل ما يجيبها كل مرة من ذاكرة أو تخزين أبطأ. والمعلومة المستخدمة بتتنسخ من الأبطأ للأسرع بشكل مؤقت.</p>
+  <p>والكاش بيحصل على أكتر من مستوى — جدول السلايد:</p>
+  <div class="tw">
+    <table>
+      <tr><th>المستوى</th><th>نوع الكاش</th><th>مثال</th></tr>
+      <tr><td><b>Hardware</b></td><td>CPU cache</td><td>L1 وL2 وL3 بتخزّن تعليمات/بيانات استُخدمت قريباً</td></tr>
+      <tr><td><b>Operating System</b></td><td>Disk cache / Page cache</td><td>الـ OS بتحتفظ بالملفات المفتوحة قريباً في الـ RAM</td></tr>
+      <tr><td><b>Software / Applications</b></td><td>Web cache، database cache</td><td>المتصفح بيخزّن صفحات الويب، وقواعد البيانات بتكاش الاستعلامات</td></tr>
+    </table>
+  </div>
+  <p>وقواعد شغل الكاش زي ما السلايد كاتباها:</p>
+  <ul>
+    <li>بيتم فحص التخزين الأسرع (الكاش) الأول: لو المعلومة موجودة → بتتستخدم على طول من الكاش (سريع).</li>
+    <li>لو مش موجودة → البيانات بتتنسخ للكاش وبتتستخدم من هناك.</li>
+    <li>الكاش دايماً <b>أصغر</b> من التخزين اللي بيكاشه، وده اللي بيخلي <b>إدارة الكاش</b> مشكلة تصميم مهمة: حجم الكاش و<b>سياسة الاستبدال (replacement policy)</b>.</li>
+  </ul>
+
+  <h3>Storage-Device Hierarchy — الرسمة الهرمية</h3>
+  <p>الرسمة على السلايد هرم من فوق لتحت، وكل ما تنزل: أبطأ وأرخص وأكبر سعة (والسهمين بين كل مستوى معناهم نقل البيانات بينهم في الاتجاهين):</p>
+  <ol>
+    <li>registers</li>
+    <li>cache</li>
+    <li>main memory</li>
+    <li>solid-state disk</li>
+    <li>hard disk</li>
+    <li>optical disk</li>
+    <li>magnetic tapes</li>
+  </ol>
+  <p class="muted">خد بالك: الرسمة دي فيها SSD وoptical وtapes — مش نفس الخمس مستويات اللي في المحاضرة 1. الاتنين بيتسألوا، فمتعمّمش.</p>
+</section>
+
+<section id="l4">
+  <h2><span class="num">4</span> Lecture 4 — معمارية الحاسوب وبنية الـ OS</h2>
+  <p class="src">ملف: OHyDY8… (1).pdf · 17 صفحة · صفحة "How a Modern Computer Works" وصفحة الـ clusters صور شرحتها بالكلام</p>
+
+  <p>محتويات المحاضرة: <b>Computer-System Architecture</b> — <b>A Dual-Core Design</b> — <b>Operating System Structure</b> — <b>Clustered Systems</b>.</p>
+
+  <h3>Computer System Architecture — المعالجات منظّمة إزاي؟</h3>
+  <p>السؤال اللي بتجاوب عليه السلايد: المعالجات (CPUs) جوّه الجهاز منظّمة إزاي؟ وفيه تلات أشكال:</p>
+
+  <h4>1) Single-processor system</h4>
+  <p>زي ما تقول: <b>شيف واحد بيعمل كل حاجة</b>.</p>
+  <ul>
+    <li>CPU واحد عام (general-purpose) بينفّذ الـ OS وبرامج المستخدم.</li>
+    <li>instruction stream واحد بس في المرة، فالأداء محدود.</li>
+    <li>أمثلة: أجهزة قديمة وأنظمة embedded بسيطة.</li>
+  </ul>
+
+  <h4>2) Special-purpose processors</h4>
+  <p>زي ما تقول: <b>مساعدين في المطبخ للمهام المتكررة</b>.</p>
+  <ul>
+    <li><b>GPU</b> — للرسومات والحسابات.</li>
+    <li><b>I/O processor</b> — بيدير أجهزة الـ input/output.</li>
+    <li><b>Network processor</b> — بيتعامل مع اتصال الشبكة.</li>
+    <li>كلهم بيشتغلوا <b>تحت تحكم الـ CPU الرئيسي</b>، وبيخفّفوا عنه الشغل الثقيل المتكرر.</li>
+  </ul>
+
+  <h4>3) Multiprocessor systems (parallel systems)</h4>
+  <p>اتنين CPU أو أكتر بيتشاركوا الـ main memory وبيشتغلوا مع بعض — وبنسميها <span class="term">tightly-coupled systems</span>. ومكاسبها التلاتة (الرسمة على السلايد):</p>
+  <div class="tw">
+    <table>
+      <tr><th>الميزة</th><th>المعنى</th></tr>
+      <tr><td><b>Increased throughput</b></td><td>عدد CPUs أكتر = تعليمات أكتر في الثانية، يعني أداء أحسن.</td></tr>
+      <tr><td><b>Economy of scale</b></td><td>أرخص إنهم يتشاركوا memory وأجهزة، بدل بناء أجهزة كمبيوتر منفصلة كتير.</td></tr>
+      <tr><td><b>Increased reliability</b></td><td>لو CPU وقع، الباقي بيكمّل — النظام بيعمل <span class="term">graceful degradation</span> (بيضعف لكن مبيقفش).</td></tr>
+    </table>
+  </div>
+
+  <h3>Types of Multiprocessing: AMP vs SMP</h3>
+  <h4>Asymmetric Multiprocessing (AMP)</h4>
+  <ul>
+    <li>كل processor ليه دور أو مهمة محددة.</li>
+    <li>مثال السلايد: CPU1 بيشغّل الـ OS، CPU2 بيعمل عمليات الـ I/O، CPU3 بيعمل الحسابات.</li>
+    <li>processor واحد (master) بيتحكم في الباقي (slaves).</li>
+    <li>أسهل في التصميم، لكن <b>أقل مرونة</b>.</li>
+  </ul>
+  <h4>Symmetric Multiprocessing (SMP)</h4>
+  <ul>
+    <li>كل المعالجات <b>ندود لبعض (peers)</b> — أي واحد فيهم يعمل أي مهمة.</li>
+    <li>بيتشاركوا الذاكرة وبيشتغلوا تحت <b>OS واحد</b>.</li>
+    <li>الـ OS هو اللي بيقرر أي process تمشي على أي CPU بشكل ديناميكي.</li>
+    <li>مزاياها: توزيع حمل متوازن، scalability أفضل في الأداء، ولو CPU مشغول التاني ياخد مهامه.</li>
+  </ul>
+  <div class="tw">
+    <table>
+      <tr><th>وجه المقارنة</th><th>AMP: boss and workers</th><th>SMP: team of equals</th></tr>
+      <tr><td>مين المسؤول؟</td><td>CPU واحد master بيتحكم في الـ slaves</td><td>كل الـ CPUs ندود، والـ OS بيوزّع الشغل ديناميكياً</td></tr>
+      <tr><td>الأدوار</td><td>كل CPU ليه شغل ثابت (OS، I/O، حسابات)</td><td>أي CPU يعمل أي مهمة</td></tr>
+      <tr><td>المقايضة</td><td>أسهل تصميم، أقل مرونة</td><td>توزيع حمل متوازن وscalability أحسن</td></tr>
+    </table>
+  </div>
+  <p class="muted">سؤال السلايد: مين اللي بيكمّل شغل لو CPU وقع؟ — ده بيرجّعك لميزة الـ reliability في الأنظمة الـ multiprocessor.</p>
+
+  <h3>A Dual-Core Design</h3>
+  <p>الـ <span class="term">dual-core</span> معناه فيه <b>نواتين (cores) في شريحة واحدة</b> (chip فيزيائي واحد).</p>
+  <ul>
+    <li>كل core بينفّذ تعليماته بشكل مستقل، وده بيخلي الجهاز أسرع وأكفأ.</li>
+    <li>النواتين بيتشاركوا شوية هاردوير زي الـ <b>cache</b> والـ <b>memory bus</b>، لكن بيقدروا يعالجوا مهمتين في نفس الوقت.</li>
+    <li><b>ملاحظة السلايد المهمة:</b> الـ cache اللي في الرسمة عادةً بيكون <b>L1 (Level 1)</b> — أسرع وأصغر كاش، و<b>مخصّص لكل core</b> مش كاش مشترك للـ CPU كله.</li>
+  </ul>
+
+  <h3>Operating System Structure — Multiprogramming (batch system)</h3>
+  <div class="box def">
+    <span class="tag">المشكلة والحل</span>
+    <p><b>المشكلة:</b> لما job يستنى I/O (زي القراءة من القرص)، الـ CPU بيقعد عاطل.</p>
+    <p><b>الحل:</b> خلّي أكتر من job في الذاكرة، عشان الـ CPU يلاقي حاجة ينفّذها على طول.</p>
+  </div>
+  <p>وإزاي بتشتغل (أربع خطوات على السلايد):</p>
+  <ol>
+    <li>أكتر من job بيتحمّلوا في الـ main memory.</li>
+    <li>الـ <b>job scheduler</b> بيختار job تشتغل.</li>
+    <li>الـ job تستنى I/O؟ الـ OS بتحوّل لـ job تانية.</li>
+    <li>الـ CPU عمره ما بيقعد عاطل.</li>
+  </ol>
+
+  <h3>Timesharing (multitasking)</h3>
+  <p>الـ timesharing بيمدّد الـ multiprogramming: <b>مستخدمين كتير بيتشاركوا الجهاز في نفس الوقت</b>.</p>
+  <div class="box tip">
+    <span class="tag">تشبيه السلايد</span>
+    <p><b>جرسون بيخدم ترابيزات كتير:</b> بيروح لكل ترابيزة شوية صغيرين ويرجع بسرعة، فكل ضيف حاسس إنه مخدوم. والـ CPU بيعمل نفس الحاجة مع برامج المستخدمين.</p>
+  </div>
+  <ul>
+    <li>وقت استجابة أقل من <b>ثانية واحدة</b> هو اللي بيخلي النظام حاسس إنه interactive.</li>
+    <li>والـ <b>illusion</b>: التحويل سريع جداً لدرجة إن كل برنامج شايف نفسه إنه شغال في نفس الوقت.</li>
+  </ul>
+
+  <h3>How a Modern Computer Works — الرسمة</h3>
+  <p>الرسمة فيها <b>CPU</b> في النص، ومتوصّل بثلاث "jobs"، وكل job مقسوم tasks: Job 1 (Task 1، Task 2) — Job 2 (Task 1، Task 2، Task 3) — Job 3 (Task 1، 2، 3، 4، 6). والأسهم طالعة من الـ CPU للـ jobs التلاتة، يعني الـ CPU الواحد بيتنقّل بين الـ jobs ويشتغل على الـ tasks بتاعتها بالتبادل.</p>
+
+  <h3>Clustered Systems</h3>
+  <p>زي الأنظمة الـ multiprocessor، لكن <b>أجهزة كاملة</b> بتشتغل مع بعض، وبتتشارك عادةً التخزين عبر <span class="term">storage-area network (SAN)</span>، عشان تقدّم خدمة <b>high-availability</b> تصمد لو حصل فشل.</p>
+  <p>الرسمة: أجهزة (computer) متوصّلة ببعض بـ interconnect، وكلهم متوصّلين بـ storage area network تحت.</p>
+  <div class="tw">
+    <table>
+      <tr><th>النوع</th><th>إزاي بيشتغل</th></tr>
+      <tr><td><b>Asymmetric clustering</b></td><td>جهاز واحد شغال (active)، والتاني واقف standby كـ <b>hot backup</b> وبياخد الشغل بس لو الأساسي وقع.</td></tr>
+      <tr><td><b>Symmetric clustering</b></td><td>كل الأجهزة شغالة في نفس الوقت، وبتتشارك الحمل، وكل واحد بيراقب التاني. أكفأ، لكن إدارته أصعب.</td></tr>
+      <tr><td><b>HPC clusters</b></td><td>معمولة للحوسبة عالية الأداء (high-performance computing)، والبرامج لازم تكون مكتوبة تستخدم الـ parallelization.</td></tr>
+      <tr><td><b>Distributed lock managers</b></td><td>بيضمنوا إن اتنين nodes مبيعدّلوش نفس الملف أو نفس البيانات في نفس الوقت.</td></tr>
+    </table>
+  </div>
+
+  <h3>Quick Check (بإجاباتها زي السلايد)</h3>
+  <ol>
+    <li>الـ OS بتشغّل برنامج تاني عشان الـ CPU ميقعدش عاطل وهو مستني القرص. ده اسمه إيه؟ → <b>Multiprogramming</b>.</li>
+    <li>اتنين CPUs كل واحد فيهم يعمل أي مهمة، والـ OS هي اللي بتقرر مين يعمل إيه. AMP ولا SMP؟ → <b>SMP</b>.</li>
+    <li>cluster فيه سيرفر active وواحد standby بياخد الشغل بس لو الأول وقع. Symmetric ولا asymmetric؟ → <b>Asymmetric clustering</b>.</li>
+  </ol>
+
+  <h3>Key Takeaways</h3>
+  <ul>
+    <li>CPUs أكتر = قوة أكتر: throughput أعلى، تكلفة أقل لكل CPU، وفشل متدرّج (graceful failure).</li>
+    <li>AMP = boss وworkers، وSMP = فريق ندود.</li>
+    <li>الـ multiprogramming بيخلي الـ CPU مشغول، والـ timesharing بيخليه interactive.</li>
+    <li>الـ clusters بتجمع أجهزة كاملة عشان high availability.</li>
+    <li>ورجوعاً لسؤال المحاضرة: الـ OS بتتقاسم كل core بين البرامج وبتحوّل بسرعة لدرجة إنها تبان متزامنة، ومع كذا core فيه جزء فعلاً parallel.</li>
+  </ul>
+</section>
+
+<section id="l5">
+  <h2><span class="num">5</span> Lecture 5 — أوضاع التشغيل والعمليات والـ deadlock</h2>
+  <p class="src">ملف: uO0mjY… (1).pdf · 16 صفحة</p>
+
+  <div class="box warn">
+    <span class="tag">سؤال البداية (Warm-up)</span>
+    <p><b>تطبيق بيهنّج، ليه باقي الجهاز بيفضل شغال؟</b> لازم يكون فيه حاجة تمنع برنامج واحد سيّئ إنه ياخد الـ CPU أو الـ memory أو الجهاز كله. السلايد بتقول: هنعرف مين اللي بيتحكم فعلاً. والأدوات: <b>user وkernel modes</b> — <b>the timer</b> — <b>processes وdeadlock</b>.</p>
+  </div>
+
+  <p>محتويات المحاضرة: <b>Operating System Operations</b> — <b>Process Management</b> — <b>OS Handling Deadlock</b>.</p>
+
+  <h3>Dual-Mode Operation</h3>
+  <p>الـ CPU بيقدر يشتغل في وضعين:</p>
+  <div class="tw">
+    <table>
+      <tr><th>User mode</th><th>Kernel mode</th></tr>
+      <tr><td>البرامج العادية (التطبيقات) بتشتغل هنا. وصولها للموارد محدود، عشان الأمان.</td><td>الـ OS بيشتغل هنا. عنده وصول كامل لكل الهاردوير والذاكرة.</td></tr>
+    </table>
+  </div>
+  <div class="box tip">
+    <span class="tag">تشبيه المطار</span>
+    <p>المسافرين (user mode) بيمشوا بس في الأماكن المسموح لهم بيها، لكن الموظفين (kernel mode) بيقدروا يدخلوا كل المناطق.</p>
+  </div>
+
+  <h3>Mode Bit</h3>
+  <p>الـ <span class="term">mode bit</span> إشارة (bit) في الهاردوير بتقول إن الـ CPU في user mode ولا kernel mode. البت واحدة كفاية للوضعين:</p>
+  <ul>
+    <li><b>0 → Kernel mode</b></li>
+    <li><b>1 → User mode</b></li>
+  </ul>
+  <p>وبتساعد النظام يتنقّل بين كود المستخدم العادي وكود النظام القوي. فيه أوامر اسمها <span class="term">privileged instructions</span> بتشتغل <b>في kernel mode بس</b>، عشان تمنع المستخدمين إنهم يبوّظوا النظام. ولما برنامج يعمل <b>system call</b> (زي فتح ملف)، الـ CPU بيتحوّل لـ kernel mode.</p>
+
+  <h3>Transition from User Mode to Kernel Mode (والـ timer)</h3>
+  <p>الـ CPU بيتحوّل من user لـ kernel، والنظام بيستخدم <b>timer</b> عشان يمنع أي برنامج إنه ياخد الجهاز للأبد:</p>
+  <ol>
+    <li>الـ OS بيحدّد عدّاد (counter) بأمر privileged خاص.</li>
+    <li>العدّاد بينقص أوتوماتيك مع الوقت (الـ clock بينقصه).</li>
+    <li>لما العدّاد يوصل صفر، بيحصل <b>interrupt</b>، وده بيجبر الـ CPU يوقف البرنامج الحالي ويرجّع التحكم للـ OS.</li>
+  </ol>
+  <p>وبعدها الـ OS يقدر: <b>يجدول process تانية</b>، أو <b>يوقف البرنامج</b> لو بياخد وقت أكتر من اللازم.</p>
+
+  <h3>Anatomy of a system call</h3>
+  <p>الخطوات زي ما السلايد رسمتها (أزرق = user mode، كحلي = kernel mode):</p>
+  <div class="formula">Program calls the OS → Trap (mode bit = 0) → OS runs the request → Return (mode bit = 1) → Program continues</div>
+  <p class="muted">لاحظ: الـ trap هو اللحظة اللي بيتم فيها التحويل. والـ mode bit بيرجع 1 تاني قبل ما البرنامج يكمّل.</p>
+
+  <h3>Process Management</h3>
+  <div class="box def">
+    <span class="tag">تعريف</span>
+    <p>الـ <b>process</b> = <b>program in execution</b> — برنامج بيتنفّذ فعلاً، وهو وحدة الشغل (unit of work) جوّه النظام.</p>
+  </div>
+  <div class="tw">
+    <table>
+      <tr><th>Program — passive entity</th><th>Process — active entity</th></tr>
+      <tr><td>زي وصفة في كتاب الطبخ.</td><td>زي حد بيطبخ الوصفة فعلاً.</td></tr>
+    </table>
+  </div>
+  <p>الـ process محتاج موارد عشان يخلّص مهمته: <b>CPU</b> — <b>Memory</b> — <b>I/O</b> — <b>Files</b> — <b>Initialization data</b>.</p>
+  <p>وإنهاء الـ process (<b>termination</b>) بيتطلب استرجاع (reclaim) أي موارد قابلة لإعادة الاستخدام.</p>
+
+  <h3>Threads: عامل واحد ولا فريق</h3>
+  <ul>
+    <li><span class="term">Single-threaded process</span> — عنده <b>program counter واحد</b>، يعني بينفّذ تعليمة واحدة في المرة بالترتيب، زي عامل واحد بيعمل المهام واحدة ورا التانية.</li>
+    <li><span class="term">Multi-threaded process</span> — عنده <b>أكتر من program counter</b>: threads كتير بتعمل أجزاء مختلفة من نفس الشغل في نفس الوقت، زي فريق بيساعد في مشروع واحد.</li>
+    <li>والتعريف: الـ <b>thread</b> هو <b>مسار تنفيذ واحد (one path of execution)</b> جوّه الـ process.</li>
+  </ul>
+
+  <h3>Many processes at once (concurrency)</h3>
+  <p>النظام عنده processes كتير شغالة مع بعض، منها:</p>
+  <ul>
+    <li><b>User processes</b> — بتاعة المستخدم (Chrome، Word، لعبة).</li>
+    <li><b>Operating system processes</b> — بتاعة النظام (مهام في الخلفية بتخلي النظام شغال).</li>
+  </ul>
+  <p>وحتى لو عندك CPU واحد، بتحس إن كل حاجة شغالة في نفس الوقت، لأن الـ OS بتستخدم <b>switching</b>: بتدي كل process شريحة صغيرة من وقت الـ CPU، وتتنقّل بينهم بسرعة جداً — فالنتيجة شكلها متزامن.</p>
+
+  <h3>Process Management Activities</h3>
+  <p>الـ OS هنا زي المدير، بيتحكم في كل البرامج وهي شغالة:</p>
+  <div class="tw">
+    <table>
+      <tr><th>النشاط</th><th>المعنى والمثال</th></tr>
+      <tr><td><b>Creating and deleting processes</b></td><td>الـ OS بتعمل processes جديدة لما تفتح تطبيق، وبتمسحها لما يخلص أو يتقفل. مثال: فتح أو قفل Chrome.</td></tr>
+      <tr><td><b>Suspending and resuming processes</b></td><td>بتوقف process مؤقتاً تدي وقت لتانية، وبعدين تكمّلها من نفس المكان. مثال: توقف فيديو أو تحميل وترجع تكمّل.</td></tr>
+      <tr><td><b>Process synchronization</b></td><td>بتتأكد إن كذا process مش بيتداخلوا في بعض. مثال: ملفين عايزين يطبعوا في نفس الوقت → الـ OS بتخليهم بالتبادل.</td></tr>
+      <tr><td><b>Process communication</b></td><td>بتخلي الـ processes تتشارك بيانات وتتكلم مع بعض بأمان. مثال: المتصفح بيكلم خدمة على الشبكة عشان يجيب صفحة.</td></tr>
+      <tr><td><b>Deadlock handling</b></td><td>بتمنع حالات بتوقف فيها الـ processes مستنية بعض للأبد.</td></tr>
+    </table>
+  </div>
+
+  <h3>OS Handling Deadlock</h3>
+  <div class="box def">
+    <span class="tag">Deadlock</span>
+    <p>الـ OS بتشغّل processes كتير في نفس الوقت. ساعات اتنين أو أكتر بيتزنقوا مستنيين بعض — ده اسمه <b>deadlock</b>.</p>
+    <p>بكلام السلايد: Process 1 ماسك Resource 1 ومستني Resource 2، وProcess 2 ماسك Resource 2 ومستني Resource 1. مفيش حد فيهم يقدر يتحرك.</p>
+  </div>
+  <p>والـ OS بتتعامل مع الـ deadlock بأربع طرق:</p>
+  <div class="tw">
+    <table>
+      <tr><th>الطريقة</th><th>بالبلدي</th><th>إزاي</th></tr>
+      <tr><td><b>1) Deadlock prevention</b></td><td>متسيبهاش تحصل أصلاً</td><td>الـ OS بتصمّم النظام بحيث الـ deadlock ميحصلش، وبتمنع المواقف اللي process تمسك resource وتستنى تانية.</td></tr>
+      <tr><td><b>2) Deadlock avoidance</b></td><td>بص قبل ما تنط</td><td>الـ OS بتفحص مقدماً إذا كان ممكن يحصل deadlock، ولو شافت خطر مش بتسمح بالخطوة اللي ممكن تسببه.</td></tr>
+      <tr><td><b>3) Deadlock detection</b></td><td>صلّحها بعد ما تحصل</td><td>بتسيبه يحصل، لكن بتكتشفه بخوارزمية، وبعدين بتقتل أو تعيد تشغيل process أو أكتر.</td></tr>
+      <tr><td><b>4) Deadlock ignorance</b></td><td>ربنا يستر</td><td>الـ OS بتتجاهل المشكلة تماماً، ولو حصل deadlock النظام ممكن يعيد التشغيل.</td></tr>
+    </table>
+  </div>
+
+  <h3>Key Takeaways</h3>
+  <ul>
+    <li>User mode محدود، وkernel mode عنده وصول كامل. والـ <b>mode bit</b> والـ <b>timer</b> هما اللي بيخلّوا الـ OS ماسك التحكم.</li>
+    <li>الـ process = program in execution، والـ OS بتدير processes كتير وبتنقّل بينهم بسرعة تبان متزامنة.</li>
+    <li>الـ deadlock = processes مستنية بعض للأبد، والـ OS بتقدر تمنعه أو تتجنبه أو تكتشفه أو تتجاهله.</li>
+    <li>ورجوعاً لسؤال البداية: تطبيق واحد بيهنّج مش بيوقّع الجهاز كله، لأن الـ <b>interrupts</b> و<b>وضعين الـ CPU</b> و<b>الـ timer</b> بيخلّوا الـ OS هو اللي ماسك التحكم.</li>
+  </ul>
+</section>
+
+<section id="l6">
+  <h2><span class="num">6</span> Lecture 6 — بنك أسئلة المراجعة</h2>
+  <p class="src">ملف: ooHYFK… (1).pdf · 16 صفحة · الأسئلة وإجاباتها زي ما هي في السلايدات</p>
+
+  <p>دي محاضرة مراجعة كاملة: MCQ، True/False، Complete، Name the definition، Find and correct the mistake، وComparisons. الإجابات مخفية تحت كل سؤال — جرّب الأول وبعدين افتح.</p>
+
+  <h3>Question 1: MCQ</h3>
+
+  <div class="q">
+    <p class="stem">1. What acts as an intermediary between the computer user and the hardware?</p>
+    <ul class="opts"><li>A) Compiler</li><li>B) Operating System</li><li>C) Application Program</li><li>D) Hardware</li></ul>
+    <details><summary>الإجابة</summary><p>B) Operating System</p></details>
+  </div>
+
+  <div class="q">
+    <p class="stem">2. Which of the following is an example of an operating system?</p>
+    <ul class="opts"><li>A) Compiler</li><li>B) Database</li><li>C) Linux</li><li>D) Browser</li></ul>
+    <details><summary>الإجابة</summary><p>C) Linux</p></details>
+  </div>
+
+  <div class="q">
+    <p class="stem">3. Which of the following is a primary goal of an operating system?</p>
+    <ul class="opts"><li>A) Make the computer system convenient to use</li><li>B) Execute user programs efficiently</li><li>C) Use hardware in an efficient manner</li><li>D) All of the above</li></ul>
+    <details><summary>الإجابة</summary><p>D) All of the above</p></details>
+  </div>
+
+  <div class="q">
+    <p class="stem">4. Which memory is closest to the CPU?</p>
+    <ul class="opts"><li>A) Hard disk</li><li>B) RAM</li><li>C) Cache</li><li>D) Optical disk</li></ul>
+    <details><summary>الإجابة</summary><p>C) Cache</p></details>
+  </div>
+
+  <div class="q">
+    <p class="stem">5. In the storage hierarchy, which memory is the fastest and smallest, located inside the CPU?</p>
+    <ul class="opts"><li>A) RAM</li><li>B) Cache</li><li>C) Registers</li><li>D) SSD</li></ul>
+    <details><summary>الإجابة</summary><p>C) Registers</p></details>
+  </div>
+
+  <div class="q">
+    <p class="stem">6. A system call is used to:</p>
+    <ul class="opts"><li>A) Access hardware directly</li><li>B) Request services from the OS</li><li>C) Compile programs</li><li>D) Load applications</li></ul>
+    <details><summary>الإجابة</summary><p>B) Request services from the OS</p></details>
+  </div>
+
+  <h3>Question 2: True/False</h3>
+  <ol>
+    <li>An operating system is primarily a resource allocator. <b>(True)</b></li>
+    <li>The active state means a process is install on computer. <b>(False)</b></li>
+    <li>An operating system is interrupt-driven. <b>(True)</b></li>
+    <li>Cache memory is slower than RAM. <b>(False)</b></li>
+    <li>The interrupt vector contains the addresses of all the service routines. <b>(True)</b></li>
+    <li>User programs run in kernel mode. <b>(False)</b></li>
+    <li>During an interrupt, the OS does not need to save the state of the CPU. <b>(False)</b></li>
+    <li>Multiprogramming increases CPU utilization. <b>(True)</b></li>
+    <li>RAM is typically nonvolatile. <b>(False)</b></li>
+    <li>A running process can be interrupted by an I/O request. <b>(True)</b></li>
+    <li>Asynchronous I/O allows the CPU to do other work while waiting for I/O to finish. <b>(True)</b></li>
+  </ol>
+  <p class="muted">السلايد بتدي الإجابة جنب كل جملة، فخد بالك من اللي False وليه: "active state" مش معناها إن الـ process متسطّبة، والكاش أسرع من الـ RAM، والبرامج بتشتغل في user mode، ولازم الـ OS تحفظ حالة الـ CPU وقت الـ interrupt، والـ RAM volatile.</p>
+
+  <h3>Question 3: Complete the Sentences</h3>
+  <ol>
+    <li>الـ OS بيعمل كوسيط (intermediary) بين الـ <b>User</b> والـ <b>Computer hardware</b>.</li>
+    <li>الـ bootstrap program متخزّن في <b>ROM</b> وهو مسؤول عن <b>loading the operating system</b>.</li>
+    <li>البرنامج بيبقى process لما يكون <b>starts execution / active</b>.</li>
+    <li>وضعين تشغيل الـ CPU هما <b>User</b> mode و<b>Kernel</b> mode.</li>
+    <li>في الـ asynchronous I/O، الـ CPU بيقوم بـ<b>executing other tasks while the I/O operation is in progress</b>.</li>
+    <li>الـ multiprogramming بيزوّد كفاءة الـ CPU عن طريق <b>executing multiple jobs</b>.</li>
+    <li>الـ system bus بيوصل الـ <b>CPU</b> والـ <b>memory</b> والـ <b>I/O devices</b>.</li>
+    <li>الـ dual-core processor معناه <b>Two CPU cores on one chip</b>.</li>
+    <li>الـ OS بيتقال عليه <b>Interrupt</b>-driven لأنه بيرد على إشارات من الهاردوير أو السوفتوير.</li>
+    <li>الـ deadlock بيحصل لما <b>two or more processes wait for each other's resources</b>.</li>
+  </ol>
+
+  <h3>Question 4: Name the Definition</h3>
+  <ol>
+    <li>برنامج بيعمل تهيئة للهاردوير وبيحمّل الـ OS وقت التشغيل → <b>Bootstrap Program</b>.</li>
+    <li>مساحة تخزين مؤقتة بتحفظ البيانات المستخدمة كتير للوصول الأسرع → <b>Cache</b>.</li>
+    <li>إشارة هاردوير بتوقف تنفيذ الـ CPU مؤقتاً عشان تتعامل مع حدث → <b>Interrupt</b>.</li>
+    <li>ذاكرة بتفقد محتواها (البرامج الشغالة) لما الكهربا تقطع → <b>RAM</b>.</li>
+    <li>وحدة شغل جوّه النظام، برنامج شغال فعلاً → <b>Process</b>.</li>
+    <li>نظام بيستخدم أكتر من CPU بيتشاركوا ذاكرة واحدة → <b>Multiprocessor System</b>.</li>
+    <li>أصغر وأسرع نوع ذاكرة، بيخزّن بيانات مؤقتة جوّه الـ CPU → <b>Register</b>.</li>
+    <li>وضع الـ CPU اللي بيسمح بوصول كامل للهاردوير وبيشغّل privileged instructions → <b>Kernel Mode</b>.</li>
+    <li>جدول فيه عناوين كل الـ interrupt service routines → <b>Interrupt Vector</b>.</li>
+  </ol>
+
+  <h3>Question 5: Find and Correct the Mistake</h3>
+  <div class="tw">
+    <table>
+      <tr><th>الجملة الغلط</th><th>التصحيح</th></tr>
+      <tr><td>The operating system runs in User mode to access all hardware.</td><td><b>kernel mode</b></td></tr>
+      <tr><td>ROM is volatile memory that loses data when power is off.</td><td><b>RAM</b></td></tr>
+      <tr><td>Asynchronous I/O means the CPU must wait until I/O finishes.</td><td><b>Synchronous</b></td></tr>
+      <tr><td>Multiprogramming allows only one process in memory at a time.</td><td><b>multiple processes in memory</b></td></tr>
+      <tr><td>A process is passive and a program is active.</td><td><b>A program is passive; a process is active</b></td></tr>
+      <tr><td>Kernel mode is used for regular user applications.</td><td><b>User Mode</b></td></tr>
+      <tr><td>Deadlock prevention means the OS allows deadlock to occur and then fixes it.</td><td><b>Deadlock Detection</b></td></tr>
+      <tr><td>In symmetric multiprocessing, one CPU is the master and controls all others.</td><td><b>asymmetric</b></td></tr>
+      <tr><td>Caching makes data access slower by adding extra steps.</td><td><b>faster</b></td></tr>
+      <tr><td>The bootstrap program is stored in main memory (RAM).</td><td><b>ROM</b></td></tr>
+    </table>
+  </div>
+
+  <h3>Question 5: Comparisons</h3>
+
+  <h4>1) Main Memory vs Hard Disk (function, speed, type)</h4>
+  <div class="tw">
+    <table>
+      <tr><th>Feature</th><th>Main Memory (RAM)</th><th>Hard Disk</th></tr>
+      <tr><td>Function</td><td>بتخزّن البيانات والبرامج اللي الـ CPU بيستخدمها <b>دلوقتي</b>.</td><td>بتوفّر تخزين <b>طويل المدى</b> للملفات والتطبيقات.</td></tr>
+      <tr><td>Speed</td><td>وقت وصول سريع جداً.</td><td>وقت وصول أبطأ بكتير.</td></tr>
+      <tr><td>Type</td><td><b>Volatile</b> — البيانات بتضيع لما الكهربا تقطع.</td><td><b>Non-volatile</b> — البيانات بتفضل بعد الإغلاق.</td></tr>
+    </table>
+  </div>
+
+  <h4>2) Synchronous vs Asynchronous I/O</h4>
+  <div class="tw">
+    <table>
+      <tr><th>Feature</th><th>Synchronous I/O</th><th>Asynchronous I/O</th></tr>
+      <tr><td>Return of Control</td><td>التحكم بيرجع للمستخدم <b>بعد</b> ما عملية الـ I/O تخلص.</td><td>التحكم بيرجع <b>على طول</b> بعد ما الـ I/O يبدأ.</td></tr>
+      <tr><td>CPU Behavior</td><td>الـ CPU بيستنى أو بيلف لحد ما الـ I/O يخلص (مفيش overlap).</td><td>الـ CPU بيكمّل مهام تانية والـ I/O شغال (فيه overlap).</td></tr>
+    </table>
+  </div>
+
+  <h4>3) Single-Processor Systems vs Special-Purpose Processors</h4>
+  <div class="tw">
+    <table>
+      <tr><th>Feature</th><th>Single-Processor System</th><th>Special-Purpose Processors</th></tr>
+      <tr><td>Definition</td><td>نظام فيه CPU واحد عام بينفّذ كل تعليمات المستخدم والـ OS.</td><td>جانب الـ CPU، معالجات إضافية معمولة لمهام محددة.</td></tr>
+      <tr><td>Example</td><td>جهاز مكتبي بسيط أو نظام embedded.</td><td>GPU (رسومات)، I/O processor، network processor.</td></tr>
+    </table>
+  </div>
+
+  <h4>4) SMP vs AMP (design, control, flexibility, performance)</h4>
+  <div class="tw">
+    <table>
+      <tr><th>Feature</th><th>Symmetric Multiprocessing (SMP)</th><th>Asymmetric Multiprocessing (AMP)</th></tr>
+      <tr><td>Design</td><td>كل المعالجات متساوية وبتعمل أي مهمة.</td><td>processor واحد master بيتحكم في الباقي (slaves).</td></tr>
+      <tr><td>Control</td><td>تحكم مشترك تحت OS واحد.</td><td>الـ master بيوزّع مهام محددة على الـ slave CPUs.</td></tr>
+      <tr><td>Flexibility</td><td>أكتر مرونة وتوزيع حمل متوازن.</td><td>تصميم أبسط لكن أقل مرونة.</td></tr>
+      <tr><td>Performance</td><td>أحسن — أي CPU يقدر ياخد مهام التاني.</td><td>أقل — الـ master CPU نقطة تحكم واحدة (single point of control).</td></tr>
+    </table>
+  </div>
+
+  <h4>5) Asymmetric vs Symmetric Clustering</h4>
+  <div class="tw">
+    <table>
+      <tr><th>Feature</th><th>Asymmetric Clustering</th><th>Symmetric Clustering</th></tr>
+      <tr><td>Design</td><td>node واحد active، والتاني standby (hot backup).</td><td>كل الـ nodes active وبتتشارك الحمل.</td></tr>
+      <tr><td>Operation</td><td>الـ standby بيبقى active بس لو الـ main node وقع.</td><td>كل node بيشتغل وبيراقب التاني في نفس الوقت.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="l7">
+  <h2><span class="num">7</span> CPU Scheduling — مين ياخد الـ CPU بعد كده؟</h2>
+  <p class="src">ملف: qwqjpu… .pdf · 15 صفحة · "Operating Systems · Lecture 7"</p>
+
+  <p>السؤال الكبير على أول سلايد: <b>مين ياخد الـ CPU بعد كده، وليه ده مهم؟</b> والرسمة: P1 → P2 → P3 → P2 → P4 → P1 على خط زمن من 0 لـ 14.</p>
+
+  <div class="box def">
+    <span class="tag">The big problem</span>
+    <p><b>CPU واحد. Processes كتير. مين يمشي بعد كده؟</b> زي كاشير واحد وطابور ناس: الـ scheduling هي القاعدة اللي بتحدد مين يتخدم بعد كده.</p>
+  </div>
+
+  <h3>Three schedulers, three questions</h3>
+  <div class="tw">
+    <table>
+      <tr><th>Scheduler</th><th>السؤال</th><th>بيعمل إيه</th><th>تشبيه</th></tr>
+      <tr><td><b>Long-term scheduler</b></td><td>مين يدخل النظام؟</td><td>بيقرر أي processes تتقبل في النظام.</td><td>اللي على باب الكلوب</td></tr>
+      <tr><td><b>Medium-term scheduler (swapper)</b></td><td>مين يطلع بره؟</td><td>بيبدّل processes من الذاكرة للقرص، ويرجّعها بعدين.</td><td>نقل العربيات الزايدة لجراج</td></tr>
+      <tr><td><b>Short-term scheduler</b></td><td>مين يمشي بعد كده؟</td><td>بيختار process واحدة من الـ ready queue ويديها الـ CPU.</td><td>الكاشير بيقول "اللي بعده!"</td></tr>
+    </table>
+  </div>
+  <p class="muted">المحاضرة بتركّز على الـ <b>short-term scheduler</b> (توزيع الـ CPU)، لأنه بيشتغل كتير جداً فلازم يكون سريع.</p>
+
+  <h3>The CPU-I/O burst cycle</h3>
+  <p>كل process بتتبدّل بين الحساب والانتظار على الـ I/O: <span class="en">CPU burst → I/O → CPU burst → I/O → …</span> وتبدأ بـ CPU burst وتنتهي بـ CPU burst (الإنهاء).</p>
+  <div class="tw">
+    <table>
+      <tr><th>I/O-bound process</th><th>CPU-bound process</th></tr>
+      <tr><td>CPU bursts كتير <b>قصيرة</b>. بيقضي وقت أكتر مستني I/O، وبيستخدم الـ CPU فترات قصيرة. مثال: محرّر نصوص مستني المستخدم يكتب.</td><td>CPU bursts قليلة <b>طويلة</b>. بيقضي معظم وقته في الحسابات، وبيستخدم الـ CPU فترات طويلة. مثال: ترميز فيديو أو محاكاة رياضية كبيرة.</td></tr>
+    </table>
+  </div>
+
+  <h3>Preemptive vs Non-preemptive</h3>
+  <div class="tw">
+    <table>
+      <tr><th>Non-preemptive</th><th>Preemptive</th></tr>
+      <tr><td>زي مكالمة تليفون: مفيش حد يقدر يقفل عليك. الـ process بتحتفظ بالـ CPU لحد ما تستنى I/O أو تخلص. مفيش time slicing ولا سحب للـ CPU. كويسة للـ batch systems، مش مناسبة للـ time-sharing.</td><td>زي مؤقت المطبخ: لما يرن، تنحّى. الـ process ممكن تتقطع في نص الـ burst (مثلاً شريحة وقتها تخلص). أغلى لأن فيها process switching زيادة. مستخدمة في كل أنظمة الـ time-sharing والـ real-time.</td></tr>
+    </table>
+  </div>
+
+  <h3>The dispatcher: بيوصّل الـ CPU</h3>
+  <p>الـ <b>scheduler بيختار</b> الـ process الجاية، والـ <b>dispatcher بيدّيها الـ CPU</b>. المثال على السلايد:</p>
+  <ol>
+    <li>P1 شغالة دلوقتي.</li>
+    <li>الـ scheduler بيختار P2.</li>
+    <li>الـ dispatcher بيحفظ حالة P1.</li>
+    <li>بيحمّل حالة P2 وبيحوّل التحكم لها.</li>
+  </ol>
+  <p>وخطواته التلاتة: <b>Switch context</b> (احفظ حالة القديم وحمّل الجديد) — <b>Switch to user mode</b> (اطلع من kernel mode) — <b>Jump to the right spot</b> (كمّل البرنامج من مكان ما وقف).</p>
+  <div class="box def">
+    <span class="tag">Dispatch latency</span>
+    <p>= الوقت اللي الـ dispatcher بياخده عشان يوقف process ويبدأ تانية. ده <b>overhead خالص</b> (مش شغل مفيد)، فلازم يكون صغير قد ما نقدر.</p>
+  </div>
+
+  <h3>How do we judge a scheduler? — المعايير الخمسة</h3>
+  <div class="tw">
+    <table>
+      <tr><th>المعيار</th><th>تعريفه</th><th>الهدف</th></tr>
+      <tr><td><b>CPU utilization</b></td><td>خلّي الـ CPU مشغول قد ما تقدر</td><td class="num-col">MAXIMIZE</td></tr>
+      <tr><td><b>Throughput</b></td><td>عدد الـ processes اللي بتخلص في وحدة وقت</td><td class="num-col">MAXIMIZE</td></tr>
+      <tr><td><b>Turnaround time</b></td><td>الوقت الكلي لتشغيل process من البداية للنهاية</td><td class="num-col">MINIMIZE</td></tr>
+      <tr><td><b>Waiting time</b></td><td>الوقت اللي قعدته في الـ ready queue</td><td class="num-col">MINIMIZE</td></tr>
+      <tr><td><b>Response time</b></td><td>من الطلب (الوصول) لحد أول رد (أول مرة تبدأ)</td><td class="num-col">MINIMIZE</td></tr>
+    </table>
+  </div>
+  <p class="muted">السلايد: هنستخدم <b>waiting time</b> للمقارنة بين الـ algorithms.</p>
+
+  <h3>First-Come, First-Served (FCFS)</h3>
+  <p>زي طابور المحل: اللي يوصل الأول يتخدم الأول.</p>
+  <ul>
+    <li>الـ process اللي بتطلب الـ CPU الأول بتاخده الأول.</li>
+    <li>بتُدار بـ <b>FIFO queue</b> بسيطة.</li>
+    <li><b>Non-preemptive</b>.</li>
+    <li>سهلة البناء، لكن متوسط وقت الانتظار غالباً طويل.</li>
+  </ul>
+  <h4>الخمسة اللي بنحسبهم</h4>
+  <div class="formula"><b>ST</b> = وقت ما الـ process بتبدأ · <b>CT</b> = ST + BT · <b>TAT</b> = CT − AT · <b>WT</b> = TAT − BT · <b>RT</b> = ST − AT</div>
+
+  <h4>المثال المحلول (بالأرقام زي السلايد)</h4>
+  <div class="tw">
+    <table>
+      <tr><th>Process</th><th>Arrival (AT)</th><th>Burst (BT)</th></tr>
+      <tr><td>P1</td><td class="num-col">0</td><td class="num-col">24</td></tr>
+      <tr><td>P2</td><td class="num-col">1</td><td class="num-col">3</td></tr>
+      <tr><td>P3</td><td class="num-col">3</td><td class="num-col">3</td></tr>
+    </table>
+  </div>
+  <p>ترتيب الوصول: P1 ثم P2 ثم P3، فالـ Gantt:</p>
+  <div class="gantt">
+    <div class="row">
+      <div class="blk c1" style="flex:24">P1</div>
+      <div class="blk c2" style="flex:3">P2</div>
+      <div class="blk c3" style="flex:3">P3</div>
+    </div>
+  </div>
+  <p class="muted" style="direction:ltr;text-align:left;font-family:var(--mono)">0 &nbsp;——24&nbsp;——27&nbsp;——30</p>
+
+  <h4>1) Start Time</h4>
+  <p>P1 = 0 · P2 = 24 · P3 = 27 → المتوسط = (0 + 24 + 27) / 3 = <b>17</b></p>
+
+  <h4>2) Completion Time (CT = ST + BT)</h4>
+  <p>P1 = 24 · P2 = 27 · P3 = 30 → المتوسط = (24 + 27 + 30) / 3 = <b>27</b></p>
+
+  <h4>3) Turnaround Time (TAT = CT − AT)</h4>
+  <p>P1 = 24 · P2 = 26 · P3 = 27 → المتوسط = (24 + 26 + 27) / 3 = <b>25.67</b></p>
+  <div class="box tip">
+    <span class="tag">ليه بنطرح الـ arrival time؟</span>
+    <p>لأن الـ completion time نقطة على الساعة (مثلاً "الوقت 3")، بتقولك إمتى خلصت، مش قد إيه قعدت في النظام. والـ process مش بتدخل النظام غير لما توصل، فالوقت اللي قبل وصولها مش بيتحسب لها.</p>
+  </div>
+
+  <h4>4) Waiting Time (WT = TAT − BT)</h4>
+  <p>P1 = 0 · P2 = 23 · P3 = 24 → المتوسط = (0 + 23 + 24) / 3 = <b>15.67</b></p>
+
+  <h4>5) Response Time (RT = ST − AT)</h4>
+  <p>P1 = 0 · P2 = 23 · P3 = 24 → المتوسط = <b>15.67</b></p>
+
+  <div class="tw">
+    <table>
+      <tr><th>Process</th><th>AT</th><th>BT</th><th>ST</th><th>CT</th><th>TAT</th><th>WT</th><th>RT</th></tr>
+      <tr><td>P1</td><td class="num-col">0</td><td class="num-col">24</td><td class="num-col">0</td><td class="num-col">24</td><td class="num-col">24</td><td class="num-col">0</td><td class="num-col">0</td></tr>
+      <tr><td>P2</td><td class="num-col">1</td><td class="num-col">3</td><td class="num-col">24</td><td class="num-col">27</td><td class="num-col">26</td><td class="num-col">23</td><td class="num-col">23</td></tr>
+      <tr><td>P3</td><td class="num-col">3</td><td class="num-col">3</td><td class="num-col">27</td><td class="num-col">30</td><td class="num-col">27</td><td class="num-col">24</td><td class="num-col">24</td></tr>
+    </table>
+  </div>
+
+  <h4>نفس الشغل بترتيب تاني (P2, P3, P1)</h4>
+  <div class="gantt">
+    <div class="row">
+      <div class="blk c2" style="flex:3">P2</div>
+      <div class="blk c3" style="flex:3">P3</div>
+      <div class="blk c1" style="flex:24">P1</div>
+    </div>
+  </div>
+  <p class="muted" style="direction:ltr;text-align:left;font-family:var(--mono)">0 ——3——6 —————————30</p>
+  <p>الـ waiting times: P1 = 6 · P2 = 0 · P3 = 3 → المتوسط = (6 + 0 + 3) / 3 = <b>3</b> (بدل 15.67!).</p>
+  <div class="box warn">
+    <span class="tag">Convoy effect</span>
+    <p>العمليات القصيرة بتقف في طابور ورا عملية واحدة طويلة، زي عربية واقفة ورا تريلا بطيئة. وده اللي بيخلي <b>FCFS مش كويس لأنظمة الـ time-sharing</b>.</p>
+  </div>
+</section>
+
+<section id="l8">
+  <h2><span class="num">8</span> SJF — Shortest Job First (non-preemptive)</h2>
+  <p class="src">ملف: ztsId8… .pdf · 17 صفحة</p>
+
+  <p>السلايد بتبدأ من مشكلة الـ convoy: نفس الـ P1 (24) وP2 (3) وP3 (3) وكلهم واصلين في الوقت 0 بـ FCFS. المشكلة: عمليتين قصيرين مستنيين ورا عملية طويلة، ومتوسط الانتظار 17. والفكرة: لو الـ CPU اختار الـ job الأقصر الأول؟ الترتيب P2، P3، P1 بيدي متوسط انتظار <b>3</b> بس.</p>
+
+  <h3>التعريف</h3>
+  <p>زي الـ express lane: الأقل حاجات الأول، لكن العميل اللي واقف على الكاشير مش بيتقطع.</p>
+  <ol>
+    <li><b>اختار الأقصر:</b> من بين الـ processes اللي <b>وصلت فعلاً</b>، اختار اللي عنده أصغر burst time (BT).</li>
+    <li><b>Non-preemptive:</b> أول ما process تبدأ، بتكمل لحد ما تخلص. مفيش حد ياخد منها الـ CPU.</li>
+    <li><b>تعادل؟ الأسبق وصولاً بيفوز:</b> لو اتنين عندهم نفس الـ BT، اختار اللي وصل الأول (FCFS).</li>
+  </ol>
+  <p><b>الهدف:</b> أصغر متوسط وقت انتظار ممكن.</p>
+
+  <h3>الـ scheduler بيقرر إزاي</h3>
+  <ol>
+    <li><b>الـ CPU بقى فاضي</b> — process خلصت، أو الـ CPU كان عاطل.</li>
+    <li><b>شوف مين وصل</b> — بس الـ processes اللي AT ≤ الوقت الحالي.</li>
+    <li><b>اختار الأصغر BT</b> — وشغّلها لآخرها. والتعادل: الأسبق وصولاً.</li>
+  </ol>
+  <div class="box err">
+    <span class="tag">الغلطة الشائعة</span>
+    <p>إنك تختار أقصر job من <b>كل</b> الـ processes، حتى اللي لسه ما وصلتش. في أي لحظة، اختيارك محصور في اللي <b>واقفين مستنيين</b> بس.</p>
+  </div>
+
+  <h3>المثال المحلول (بالأرقام زي السلايد)</h3>
+  <div class="tw">
+    <table>
+      <tr><th>Process</th><th>AT</th><th>BT</th></tr>
+      <tr><td>P1</td><td class="num-col">0</td><td class="num-col">7</td></tr>
+      <tr><td>P2</td><td class="num-col">2</td><td class="num-col">4</td></tr>
+      <tr><td>P3</td><td class="num-col">4</td><td class="num-col">1</td></tr>
+      <tr><td>P4</td><td class="num-col">5</td><td class="num-col">4</td></tr>
+    </table>
+  </div>
+  <p>القاعدة: SJF، non-preemptive.</p>
+
+  <h4>خطوة بخطوة</h4>
+  <ul>
+    <li><b>عند t = 0:</b> الـ ready queue فيها P1 (BT 7) بس، فهي اللي بتبدأ. وP3 (BT 1) بتوصل عند t = 4، لكن الـ non-preemptive معناه إن P1 بتفضل ماسكة الـ CPU لحد t = 7.</li>
+    <li><b>عند t = 7:</b> P1 خلصت. P2 وP3 وP4 كلهم وصلوا. P3 عنده أصغر burst (1)، فهي اللي بتشتغل.</li>
+    <li><b>عند t = 8:</b> P2 وP4 متعادلين بـ BT 4، وP2 وصل الأول (t = 2 مقابل 5)، فـ P2 بتشتغل من 8 لـ 12، وبعدين P4 من 12 لـ 16.</li>
+  </ul>
+  <div class="gantt">
+    <div class="row">
+      <div class="blk c1" style="flex:7">P1</div>
+      <div class="blk c3" style="flex:1">P3</div>
+      <div class="blk c2" style="flex:4">P2</div>
+      <div class="blk c4" style="flex:4">P4</div>
+    </div>
+  </div>
+  <p class="muted" style="direction:ltr;text-align:left;font-family:var(--mono)">0 ——7—8 ———12 ———16</p>
+
+  <h4>Start Time (ST) — اقراها من الـ Gantt على طول</h4>
+  <p>P1 = 0 · P2 = 8 · P3 = 7 · P4 = 12</p>
+
+  <h4>Completion Time (CT = ST + BT)</h4>
+  <p>P1 = 7 · P2 = 12 · P3 = 8 · P4 = 16</p>
+  <p class="muted">CT نقطة على الساعة، مش مدة.</p>
+
+  <h4>Turnaround Time (TAT = CT − AT)</h4>
+  <p>P1 = 7 − 0 = 7 · P2 = 12 − 2 = 10 · P3 = 8 − 4 = 4 · P4 = 16 − 5 = 11</p>
+  <p>المتوسط = 32 / 4 = <b>8</b></p>
+
+  <h4>Waiting Time (WT = TAT − BT)</h4>
+  <p>P1 = 7 − 7 = 0 · P2 = 10 − 4 = 6 · P3 = 4 − 1 = 3 · P4 = 11 − 4 = 7</p>
+  <p>المتوسط = 16 / 4 = <b>4</b></p>
+
+  <h4>Response Time (RT = ST − AT)</h4>
+  <p>P1 = 0 · P2 = 8 − 2 = 6 · P3 = 7 − 4 = 3 · P4 = 12 − 5 = 7</p>
+  <p>المتوسط = 16 / 4 = <b>4</b></p>
+  <div class="box tip">
+    <span class="tag">لاحظ</span>
+    <p>في الـ <b>non-preemptive</b>: <b>RT = WT</b>. لأن العملية أول ما تبدأ بتكمل لآخرها، فمفيش فرق بين أول مرة تاخد الـ CPU والوقت اللي قعدته مستنية.</p>
+  </div>
+
+  <div class="tw">
+    <table>
+      <tr><th>Process</th><th>AT</th><th>BT</th><th>ST</th><th>CT</th><th>TAT</th><th>WT</th><th>RT</th></tr>
+      <tr><td>P1</td><td class="num-col">0</td><td class="num-col">7</td><td class="num-col">0</td><td class="num-col">7</td><td class="num-col">7</td><td class="num-col">0</td><td class="num-col">0</td></tr>
+      <tr><td>P2</td><td class="num-col">2</td><td class="num-col">4</td><td class="num-col">8</td><td class="num-col">12</td><td class="num-col">10</td><td class="num-col">6</td><td class="num-col">6</td></tr>
+      <tr><td>P3</td><td class="num-col">4</td><td class="num-col">1</td><td class="num-col">7</td><td class="num-col">8</td><td class="num-col">4</td><td class="num-col">3</td><td class="num-col">3</td></tr>
+      <tr><td>P4</td><td class="num-col">5</td><td class="num-col">4</td><td class="num-col">12</td><td class="num-col">16</td><td class="num-col">11</td><td class="num-col">7</td><td class="num-col">7</td></tr>
+    </table>
+  </div>
+
+  <h3>SJF vs FCFS على نفس الشغل</h3>
+  <div class="gantt">
+    <div class="row">
+      <div class="blk c1" style="flex:7">P1</div>
+      <div class="blk c2" style="flex:4">P2</div>
+      <div class="blk c3" style="flex:1">P3</div>
+      <div class="blk c4" style="flex:4">P4</div>
+    </div>
+  </div>
+  <p class="muted">FCFS فوق (P1 0–7، P2 7–11، P3 11–12، P4 12–16) — متوسط WT = <b>4.75</b></p>
+  <div class="gantt">
+    <div class="row">
+      <div class="blk c1" style="flex:7">P1</div>
+      <div class="blk c3" style="flex:1">P3</div>
+      <div class="blk c2" style="flex:4">P2</div>
+      <div class="blk c4" style="flex:4">P4</div>
+    </div>
+  </div>
+  <p class="muted">SJF تحت — متوسط WT = <b>4.00</b> · وP3 (BT 1) بتستنى 7 في FCFS و3 بس في SJF.</p>
+
+  <h3>المزايا والعيوب</h3>
+  <div class="tw">
+    <table>
+      <tr><th>+ Advantages</th><th>− Disadvantages</th></tr>
+      <tr><td>أصغر متوسط وقت انتظار بين الـ non-preemptive algorithms.</td><td>محتاجة تعرف الـ burst time مقدماً (الـ OS لازم تقدّرها من الـ bursts اللي فاتت).</td></tr>
+      <tr><td>الـ jobs القصيرة بتخلص بسرعة.</td><td><b>Starvation</b>: job طويلة ممكن تستنى للأبد لو الـ قصيرة فضلت تيجي.</td></tr>
+      <tr><td>قاعدة بسيطة بعد ما تعرف الـ burst times.</td><td>مش مناسبة للـ interactive time-sharing (لأنها non-preemptive).</td></tr>
+    </table>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Your turn — جرّبها بنفسك</span>
+    <p>طبّق SJF (non-preemptive) وطلع الـ Gantt ومتوسط وقت الانتظار:</p>
+    <div class="tw">
+      <table>
+        <tr><th>Process</th><th>AT</th><th>BT</th></tr>
+        <tr><td>P1</td><td class="num-col">0</td><td class="num-col">6</td></tr>
+        <tr><td>P2</td><td class="num-col">1</td><td class="num-col">8</td></tr>
+        <tr><td>P3</td><td class="num-col">2</td><td class="num-col">7</td></tr>
+        <tr><td>P4</td><td class="num-col">3</td><td class="num-col">3</td></tr>
+      </table>
+    </div>
+    <p>فكّر في: مين وصل لما P1 خلصت؟ — مين الأقصر فيهم؟ — احسب WT = start − arrival. (السلايد مش حاطة الإجابة، فحلّها بنفسك.)</p>
+  </div>
+
+  <h3>Key Takeaways</h3>
+  <ol>
+    <li>SJF بيختار أقصر burst من الـ processes اللي <b>وصلت</b>.</li>
+    <li>Non-preemptive: أول ما job تبدأ، بتكمل لآخرها.</li>
+    <li>التعادل بيتحل بالأسبق وصولاً (FCFS).</li>
+    <li>بيدي أقل متوسط وقت انتظار، لكن الـ jobs الطويلة ممكن تتجوّع (starve).</li>
+  </ol>
+</section>
+
+<section id="l9">
+  <h2><span class="num">9</span> SRTF — Shortest Remaining Time First</h2>
+  <p class="src">ملف: RvJKlb… .pdf · 19 صفحة · نسخة SJF بس preemptive</p>
+
+  <p>السلايد بتبدأ بمشكلة الـ non-preemptive SJF: نفس المثال، P3 محتاجة وحدة واحدة بس وبتوصل عند t = 4، لكن لازم تستنى لحد t = 7 لأن P1 مينفعش تتقطع. والفكرة: خلّي الـ job الأقصر اللي وصل جديد ياخد الـ CPU من الـ job الشغالة — وده بالظبط <b>preemption</b>.</p>
+
+  <h3>التعريف</h3>
+  <p>زي طابعة بتوقف شغلك اللي فيه 100 صفحة عشان تطبع ورقة واحدة حد تاني.</p>
+  <ol>
+    <li><b>الأقل المتبقي:</b> شغّل دايماً الـ process اللي عندها أصغر <b>remaining burst time</b> (مش الـ BT الأصلي).</li>
+    <li><b>Preemptive:</b> لما توصل process بوقت متبقي أقصر، بتاخد الـ CPU على طول.</li>
+    <li><b>تعادل؟ سيب الشغالة:</b> لو الأوقات المتبقية متساوية، متعملش تبديل. ده بيوفّر تكلفة الـ context switch.</li>
+  </ol>
+  <div class="formula">Remaining time = BT − time already executed</div>
+
+  <h3>الـ scheduler بيقرر امتى؟</h3>
+  <ol>
+    <li><b>حاجة بتحصل</b> — process بتوصل، أو الـ process الشغالة بتخلص.</li>
+    <li><b>قارن المتبقي</b> — الوقت المتبقي للشغالة مقابل كل الـ processes في الـ ready queue.</li>
+    <li><b>شغّل الأصغر</b> — والخاسر بيتوقف ويحتفظ بوقته المتبقي.</li>
+  </ol>
+  <div class="box err">
+    <span class="tag">الغلطة الشائعة</span>
+    <p>إنك تقارن الـ job الجديدة بالـ <b>original burst time</b> للشغالة. قارن دايماً باللي <b>فاضل</b> لها. مثال: P1 عندها BT 7، لكن بعد ما اشتغلت وحدتين فاضل لها 5 بس.</p>
+  </div>
+
+  <h3>المثال المحلول (بالأرقام زي السلايد)</h3>
+  <div class="tw">
+    <table>
+      <tr><th>Process</th><th>AT</th><th>BT</th></tr>
+      <tr><td>P1</td><td class="num-col">0</td><td class="num-col">7</td></tr>
+      <tr><td>P2</td><td class="num-col">2</td><td class="num-col">4</td></tr>
+      <tr><td>P3</td><td class="num-col">4</td><td class="num-col">1</td></tr>
+      <tr><td>P4</td><td class="num-col">5</td><td class="num-col">4</td></tr>
+    </table>
+  </div>
+  <p>القاعدة: SJF بس preemptive (SRTF).</p>
+
+  <h4>خطوة بخطوة</h4>
+  <ul>
+    <li><b>t = 0:</b> المرشحين: P1 (rem 7) بس، فهي بتبدأ. وعند t = 2 بتيجي process جديدة فلازم نقرر تاني.</li>
+    <li><b>t = 2:</b> P1 فاضل لها 5 (اشتغلت وحدتين)، وP2 وصلت بـ 4. لأن 4 &lt; 5 → <b>P2 بتقطع P1 (preempt)</b>.</li>
+    <li><b>t = 4:</b> P2 فاضل لها 2، وP3 وصلت بـ 1. لأن 1 &lt; 2 → <b>P3 بتقطع P2</b>.</li>
+    <li><b>t = 5:</b> P3 خلصت وP4 وصلت. الأصغر المتبقي هو P2 (2)، فـ P2 بتكمّل من 5 لـ 7.</li>
+    <li><b>t = 7:</b> P2 خلصت. P4 (4) أصغر من P1 (5) → P4 بتشتغل من 7 لـ 11. وبعدين P1 تكمّل لوحدها من 11 لـ 16.</li>
+  </ul>
+  <div class="gantt">
+    <div class="row">
+      <div class="blk c1" style="flex:2">P1</div>
+      <div class="blk c2" style="flex:2">P2</div>
+      <div class="blk c3" style="flex:1">P3</div>
+      <div class="blk c2" style="flex:2">P2</div>
+      <div class="blk c4" style="flex:4">P4</div>
+      <div class="blk c1" style="flex:5">P1</div>
+    </div>
+  </div>
+  <p class="muted" style="direction:ltr;text-align:left;font-family:var(--mono)">0 —2—4 5 ——7 ———11 —————16</p>
+
+  <h4>Start Time (ST) — أول مرة بس على الـ CPU</h4>
+  <p>P1 = 0 · P2 = 2 · P3 = 4 · P4 = 7</p>
+  <p class="muted">P1 وP2 اشتغلوا مرتين، لكن ST هي أول مرة فقط.</p>
+
+  <h4>Completion Time (CT) — نهاية <b>آخر</b> بلوك</h4>
+  <p>P1 = 16 · P2 = 7 · P3 = 5 · P4 = 11</p>
+  <div class="box warn">
+    <span class="tag">فرق مهم عن SJF</span>
+    <p>هنا <b>ST + BT مبيشتغلش</b>، لأن P1 وP2 اتقسموا. CT = نهاية آخر بلوك في الـ Gantt.</p>
+  </div>
+
+  <h4>Turnaround Time (TAT = CT − AT)</h4>
+  <p>P1 = 16 − 0 = 16 · P2 = 7 − 2 = 5 · P3 = 5 − 4 = 1 · P4 = 11 − 5 = 6</p>
+  <p>المتوسط = 28 / 4 = <b>7</b></p>
+
+  <h4>Waiting Time (WT = TAT − BT)</h4>
+  <p>P1 = 16 − 7 = 9 · P2 = 5 − 4 = 1 · P3 = 1 − 1 = 0 · P4 = 6 − 4 = 2</p>
+  <p>المتوسط = 12 / 4 = <b>3</b></p>
+
+  <h4>Response Time (RT = ST − AT)</h4>
+  <p>P1 = 0 · P2 = 2 − 2 = 0 · P3 = 4 − 4 = 0 · P4 = 7 − 5 = 2</p>
+  <p>المتوسط = 2 / 4 = <b>0.5</b></p>
+  <div class="box tip">
+    <span class="tag">لاحظ</span>
+    <p>في الـ <b>preemptive</b>: <b>RT وWT ممكن يختلفوا</b> (هنا P1: RT = 0 لكن WT = 9). ده أهم فرق عملي بين SJF وSRTF في الحسابات.</p>
+  </div>
+
+  <div class="tw">
+    <table>
+      <tr><th>Process</th><th>AT</th><th>BT</th><th>ST</th><th>CT</th><th>TAT</th><th>WT</th><th>RT</th></tr>
+      <tr><td>P1</td><td class="num-col">0</td><td class="num-col">7</td><td class="num-col">0</td><td class="num-col">16</td><td class="num-col">16</td><td class="num-col">9</td><td class="num-col">0</td></tr>
+      <tr><td>P2</td><td class="num-col">2</td><td class="num-col">4</td><td class="num-col">2</td><td class="num-col">7</td><td class="num-col">5</td><td class="num-col">1</td><td class="num-col">0</td></tr>
+      <tr><td>P3</td><td class="num-col">4</td><td class="num-col">1</td><td class="num-col">4</td><td class="num-col">5</td><td class="num-col">1</td><td class="num-col">0</td><td class="num-col">0</td></tr>
+      <tr><td>P4</td><td class="num-col">5</td><td class="num-col">4</td><td class="num-col">7</td><td class="num-col">11</td><td class="num-col">6</td><td class="num-col">2</td><td class="num-col">2</td></tr>
+    </table>
+  </div>
+
+  <h3>SRTF vs non-preemptive SJF</h3>
+  <div class="gantt">
+    <div class="row">
+      <div class="blk c1" style="flex:7">P1</div>
+      <div class="blk c3" style="flex:1">P3</div>
+      <div class="blk c2" style="flex:4">P2</div>
+      <div class="blk c4" style="flex:4">P4</div>
+    </div>
+  </div>
+  <p class="muted">SJF فوق: P1 0–7، P3 7–8، P2 8–12، P4 12–16</p>
+  <div class="gantt">
+    <div class="row">
+      <div class="blk c1" style="flex:2">P1</div>
+      <div class="blk c2" style="flex:2">P2</div>
+      <div class="blk c3" style="flex:1">P3</div>
+      <div class="blk c2" style="flex:2">P2</div>
+      <div class="blk c4" style="flex:4">P4</div>
+      <div class="blk c1" style="flex:5">P1</div>
+    </div>
+  </div>
+  <p class="muted">SRTF تحت: P1 0–2، P2 2–4، P3 4–5، P2 5–7، P4 7–11، P1 11–16</p>
+  <div class="tw">
+    <table>
+      <tr><th>المتوسط</th><th>SJF</th><th>SRTF</th></tr>
+      <tr><td>Average WT</td><td class="num-col">4</td><td class="num-col">3</td></tr>
+      <tr><td>Average TAT</td><td class="num-col">8</td><td class="num-col">7</td></tr>
+      <tr><td>Average RT</td><td class="num-col">4</td><td class="num-col">0.5</td></tr>
+    </table>
+  </div>
+
+  <h3>المزايا والعيوب</h3>
+  <div class="tw">
+    <table>
+      <tr><th>+ Advantages</th><th>− Disadvantages</th></tr>
+      <tr><td>أصغر متوسط وقت انتظار بين كل الـ algorithms اللي درسناها (مثبَت إنه optimal).</td><td><b>Starvation</b>: الـ jobs الطويلة (زي P1 اللي استنت 9) ممكن تتأجل مراراً وتكراراً.</td></tr>
+      <tr><td>الـ jobs القصيرة بتخلص وبتستجيب بسرعة جداً.</td><td>context switches أكتر، يعني overhead أكتر.</td></tr>
+      <tr><td>استجابة أحسن من SJF الـ non-preemptive.</td><td>محتاجة تقديرات للـ burst times وتتبّع للوقت المتبقي.</td></tr>
+    </table>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Your turn — جرّبها بنفسك</span>
+    <p>طبّق SRTF وطلع الـ Gantt ومتوسط وقت الانتظار:</p>
+    <div class="tw">
+      <table>
+        <tr><th>Process</th><th>AT</th><th>BT</th></tr>
+        <tr><td>P1</td><td class="num-col">0</td><td class="num-col">8</td></tr>
+        <tr><td>P2</td><td class="num-col">1</td><td class="num-col">4</td></tr>
+        <tr><td>P3</td><td class="num-col">2</td><td class="num-col">9</td></tr>
+        <tr><td>P4</td><td class="num-col">3</td><td class="num-col">5</td></tr>
+      </table>
+    </div>
+    <p>فكّر في: قرار جديد عند كل وصول وكل إنهاء — قارن <b>المتبقي</b> مش الـ BT الأصلي — وWT = CT − AT − BT. (السلايد مش حاطة الإجابة، فحلّها بنفسك.)</p>
+  </div>
+
+  <h3>Key Takeaways</h3>
+  <ol>
+    <li>SRTF بيشغّل دايماً الـ process اللي عندها أصغر <b>remaining</b> time.</li>
+    <li>Preemptive: الوافد الجديد الأقصر بياخد الـ CPU فوراً.</li>
+    <li>القرارات بتحصل عند كل وصول وكل إنهاء.</li>
+    <li>أقل متوسط وقت انتظار، لكن الـ jobs الطويلة ممكن تتجوّع والتبديل بيكلّف وقت.</li>
+  </ol>
+</section>
+
+<section id="notes">
+  <h2><span class="num">i</span> ملاحظات على الملفات نفسها</h2>
+  <p class="src">عشان تعرف إيه اللي إنت شايفه وإيه اللي مش موجود</p>
+
+  <h3>سلايدات كانت صور وشرحتها بالكلام</h3>
+  <p>في الملفات دي صفحات كاملة صور (مش نص)، فقريتها كصور وحوّلت كل رسمة لشرح مكتوب. اللي كان كده:</p>
+  <ul>
+    <li><b>Lecture 1:</b> أغلب المحاضرة. صفحات: What is an Operating System، Computer System Structure، Computer System Operation، What should the OS prioritize، Main Components، The CPU، Storage Hierarchy، I/O Devices، The System Bus، Network Interface. كلها اتشرحت فوق بالتفصيل.</li>
+    <li><b>Lecture 2:</b> صفحة Computer Startup (الخمس خطوات + الـ bootstrap).</li>
+    <li><b>Lecture 3:</b> صفحة DMA (الدورة الرباعية)، صفحة Storage Definitions (وحدات التخزين)، وصفحة Storage-Device Hierarchy (الهرم السباعي).</li>
+    <li><b>Lecture 4:</b> صفحة How a Modern Computer Works (الـ CPU والـ jobs)، وصفحة Clustered Systems (الأجهزة والـ SAN).</li>
+  </ul>
+  <p class="muted">مفيش صفحة في أي ملف فشلت أقراها — اللي مش موجود هو محتوى أصلاً، مش صورة مش واضحة.</p>
+
+  <h3>صفحات فاضية في الأصل</h3>
+  <p>كل ملف فيه صفحة أو اتنين فاضية (غالباً آخر صفحة أو صفحة فاصلة) — مش ناقصة محتوى.</p>
+
+  <h3>حاجات مش موجودة في الملفات دي (متألّفهاش)</h3>
+  <ul>
+    <li><b>Process state diagram</b> (new / ready / running / waiting / terminated) — مش في الست محاضرات. اللي موجود بس تعريف الـ process وإنه program in execution، وسؤال True/False في المراجعة عن "active state".</li>
+    <li><b>حل تمارين "Your turn"</b> في SJF وSRTF — السلايدات سايبة الإجابة للطالب، فسبتها كده ومحلّتش مكانها.</li>
+    <li><b>مثال FCFS المحلول</b> موجود جوه ملف CPU Scheduling نفسه، وSJF وSRTF كل واحد في ملفه — يعني كل موضوع جدولة فيه مثال رقمي كامل.</li>
+  </ul>
+
+  <h3>عن الملفات التلاتة بتاعة الجدولة</h3>
+  <p>مكتوب عليها "Operating Systems · Lecture 7" و"Dr. Ghada Fathy@2026" — يعني هي مكمّلة للمحاضرات الست، وواضح إنها شرح مفصّل خطوة بخطوة لنفس المادة.</p>
+
+  <h3>الخلاصة بالترتيب اللي تذاكر بيه</h3>
+  <ol>
+    <li>محاضرة 1: يعني إيه OS وإيه مكوّنات الجهاز.</li>
+    <li>محاضرة 2: الجهاز بيقوم إزاي والـ interrupts.</li>
+    <li>محاضرة 3: الـ I/O والذاكرة والكاش (وDMA).</li>
+    <li>محاضرة 4: معمارية المعالجات وmultiprogramming وclusters.</li>
+    <li>محاضرة 5: user/kernel mode والـ timer والـ processes والـ deadlock.</li>
+    <li>محاضرة 6: بنك الأسئلة — حلّه كله قبل الامتحان.</li>
+    <li>الجدولة: FCFS → SJF → SRTF بالترتيب ده، ومع كل واحد احسب الجدول بنفسك.</li>
+  </ol>
+</section>
+
+<footer>
+  <p>ملخص من 9 ملفات (144 صفحة) — المحتوى كله من السلايدات نفسها، مفيش حاجة مضافة من بره.</p>
+</footer>
+</div>
+
+<a class="top" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑ فوق</a>
+
+</body>
+</html>
